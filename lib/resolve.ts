@@ -66,6 +66,14 @@ function spellingMatch(key: string, entries: ToolkitEntry[]): ToolkitEntry | nul
   return best?.t ?? null;
 }
 
+/**
+ * Safe to show a verdict without asking. A spelling match is only a suggestion: one edit can
+ * turn an app that isn't on Composio into one that is ("Strava" → "Strale").
+ */
+export function isConfident(r: Resolution): boolean {
+  return r.status === "match" && r.matchType !== "spelling";
+}
+
 /** Turns what a developer typed (name, slug, URL, typo) into a Composio toolkit. */
 export function resolveApp(raw: string, entries: ToolkitEntry[]): Resolution {
   const query = raw.trim().toLowerCase();

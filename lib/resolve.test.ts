@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { parseToolkitIndex } from "./catalog/parse.ts";
-import { resolveApp } from "./resolve.ts";
+import { isConfident, resolveApp } from "./resolve.ts";
 
 const entries = parseToolkitIndex(
   readFileSync(path.join(__dirname, "catalog", "__fixtures__", "toolkits-index.md"), "utf8"),
@@ -33,6 +33,14 @@ describe("resolveApp", () => {
   test("forgives a small misspelling", () => {
     const r = resolveApp("vercell", entries);
     expect(r.status === "match" && r.toolkit.slug).toBe("vercel");
+  });
+
+  test("a spelling match is a suggestion, never a confident answer", () => {
+    // "Strava" is one edit from "Strale", a different product: guessing would give a wrong verdict.
+    expect(isConfident(resolveApp("vercell", entries))).toBe(false);
+    expect(isConfident(resolveApp("Vercel", entries))).toBe(true);
+    expect(isConfident(resolveApp("mcp.attio.com", entries))).toBe(true);
+    expect(isConfident(resolveApp("nothing-like-this", entries))).toBe(false);
   });
 
   test("an ambiguous family name returns the exact match plus its relatives", () => {

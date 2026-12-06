@@ -97,6 +97,23 @@ describe("probeOAuth", () => {
     expect(called).toBe(false);
   });
 
+  test("refuses a public name that resolves to a private address", async () => {
+    let called = false;
+    const spy = (async () => {
+      called = true;
+      return new Response("", { status: 404 });
+    }) as unknown as typeof fetch;
+    const lookup = async () => ["10.0.0.5"];
+    const r = await probeOAuth("https://internal.example.com", { fetch: spy, lookup });
+    expect(r.error).toMatch(/private/);
+    expect(called).toBe(false);
+  });
+
+  test("proceeds when the name resolves only to public addresses", async () => {
+    const r = await probeOAuth("https://mcp.attio.com/mcp", { fetch: fakeFetch(ATTIO), lookup: async () => ["34.120.1.1"] });
+    expect(r.found).toBe(true);
+  });
+
   test("ignores a document whose endpoints aren't https", async () => {
     const r = await probeOAuth("https://bad.example.com", {
       fetch: fakeFetch({

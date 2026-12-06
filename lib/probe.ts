@@ -21,10 +21,17 @@ export interface ProbeResult {
   error?: string;
 }
 
+/** Resolves a hostname to its IP addresses. Injected so tests never touch real DNS. */
+export type Lookup = (hostname: string) => Promise<string[]>;
+
 interface ProbeOptions {
   fetch?: typeof fetch;
   timeoutMs?: number;
+  /** When set, every host is resolved first and refused if any address is private. */
+  lookup?: Lookup;
 }
+
+type ResolvedOptions = { fetch: typeof fetch; timeoutMs: number; lookup?: Lookup };
 
 const DEFAULT_TIMEOUT_MS = 6_000;
 
@@ -41,10 +48,33 @@ export function isAllowedUrl(raw: string): boolean {
   }
 }
 
+const PRIVATE_IPV6 = /^(::1?|f[cd][0-9a-f]{2}:.*|fe[89ab][0-9a-f]:.*|::ffff:.*)$/i;
+
+/** Loopback, private, link-local and unspecified addresses, IPv4 or IPv6. */
+export function isPrivateAddress(ip: string): boolean {
+  return ip.includes(":") ? PRIVATE_IPV6.test(ip) : PRIVATE_HOST.test(ip);
+}
+
+/** Real DNS for the API route. Fetch resolves again, so this narrows rebinding rather than closing it. */
+export const systemLookup: Lookup = async (hostname) => {
+  const { lookup } = await import("node:dns/promises");
+  return (await lookup(hostname, { all: true })).map((a) => a.address);
+};
+
+async function resolvesPublic(url: string, lookup?: Lookup): Promise<boolean> {
+  if (!lookup) return true;
+  try {
+    const addresses = await lookup(new URL(url).hostname);
+    return addresses.length > 0 && !addresses.some(isPrivateAddress);
+  } catch {
+    return false;
+  }
+}
+
 type Json = Record<string, unknown>;
 
-async function getJson(url: string, opts: Required<ProbeOptions>): Promise<Json | null> {
-  if (!isAllowedUrl(url)) return null;
+async function getJson(url: string, opts: ResolvedOptions): Promise<Json | null> {
+  if (!isAllowedUrl(url) || !(await resolvesPublic(url, opts.lookup))) return null;
   try {
     const res = await opts.fetch(url, {
       signal: AbortSignal.timeout(opts.timeoutMs),
@@ -80,7 +110,11 @@ function discoveryUrls(issuer: string): string[] {
 }
 
 export async function probeOAuth(url: string, options: ProbeOptions = {}): Promise<ProbeResult> {
-  const opts = { fetch: options.fetch ?? fetch, timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS };
+  const opts: ResolvedOptions = {
+    fetch: options.fetch ?? fetch,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    lookup: options.lookup,
+  };
   const base: ProbeResult = {
     url,
     checkedAt: new Date().toISOString(),
@@ -90,6 +124,9 @@ export async function probeOAuth(url: string, options: ProbeOptions = {}): Promi
     scopes: [],
   };
   if (!isAllowedUrl(url)) return { ...base, error: "URL not allowed: use a public https address" };
+  if (!(await resolvesPublic(url, opts.lookup))) {
+    return { ...base, error: "URL not allowed: that host doesn't resolve, or resolves to a private address" };
+  }
 
   const origin = new URL(url).origin;
   const resource = await getJson(`${origin}/.well-known/oauth-protected-resource`, opts);
