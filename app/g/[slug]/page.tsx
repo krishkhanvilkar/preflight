@@ -11,8 +11,11 @@ import { VerdictChip, VerdictStrip } from "../../_components/verdict-strip.tsx";
 import { EvidenceTag } from "../../_components/evidence-tag.tsx";
 import { CopyButton } from "../../_components/copy-button.tsx";
 import { ProbePanel } from "../../_components/probe-panel.tsx";
+import { ResearchPanel } from "../../_components/research-panel.tsx";
+import { ResearchedGuide } from "../../_components/researched-guide.tsx";
+import { readSharedResearch } from "@/lib/research/share.ts";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ r?: string | string[] }> };
 
 /** Blocks instead of streaming: data is in memory, and redirects and 404s keep real HTTP statuses. */
 export const instant = false;
@@ -25,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const REDIRECT_KINDS = new Set(["register_app", "ship_on_managed"]);
+/** Verdicts where the vendor side still has work Composio data can't describe. */
+const RESEARCH_KINDS = new Set(["register_app", "ship_on_managed", "machine_to_machine", "unknown"]);
 
 function relatedTo(t: CatalogToolkit): CatalogToolkit[] {
   const r = resolveApp(t.name, toolkits);
@@ -35,9 +40,12 @@ function relatedTo(t: CatalogToolkit): CatalogToolkit[] {
     .filter((x): x is CatalogToolkit => x !== undefined);
 }
 
-export default async function GuidePage({ params }: Props) {
+export default async function GuidePage({ params, searchParams }: Props) {
   const t = getToolkit((await params).slug);
   if (!t) notFound();
+  const { r } = await searchParams;
+  const shared = readSharedResearch(typeof r === "string" ? r : undefined, process.env.PREFLIGHT_SHARE_SECRET);
+  const sharedResearch = shared?.slug === t.slug ? shared.result : null;
 
   const v = computeVerdict(t);
   const steps = setupSteps(t, v);
@@ -110,6 +118,26 @@ export default async function GuidePage({ params }: Props) {
               </span>
             ) : null}
           </p>
+        </section>
+      )}
+
+      {(RESEARCH_KINDS.has(v.kind) || sharedResearch) && (
+        <section aria-labelledby="research" className="space-y-6">
+          <div className="max-w-2xl space-y-2">
+            <h2 id="research" className="text-2xl font-semibold tracking-tight">
+              {sharedResearch ? `Researched from ${t.name}'s docs` : `The ${t.name} side`}
+            </h2>
+            <p className="leading-relaxed text-muted">
+              {sharedResearch
+                ? "Someone shared this guide. An agent wrote it from the vendor's own docs; each line says how it's known."
+                : `Composio's data covers the Composio side. An agent can read ${t.name}'s developer docs for the rest: where to register, what the redirect field is called, which scopes to ask for, and whether there's a review before production. Each line it writes says how it's known.`}
+            </p>
+          </div>
+          {sharedResearch ? (
+            <ResearchedGuide name={t.name} research={sharedResearch} />
+          ) : (
+            <ResearchPanel subject={{ slug: t.slug }} name={t.name} />
+          )}
         </section>
       )}
 

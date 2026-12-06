@@ -7,6 +7,8 @@ import { computeVerdict } from "@/lib/verdict.ts";
 import { SearchForm } from "../_components/search-form.tsx";
 import { VerdictChip } from "../_components/verdict-strip.tsx";
 import { ProbePanel } from "../_components/probe-panel.tsx";
+import { ResearchPanel } from "../_components/research-panel.tsx";
+import { parseResearchRequest } from "@/lib/research/request.ts";
 
 export const metadata: Metadata = { title: "Search" };
 
@@ -25,6 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const result = resolveApp(q, toolkits);
   if (result.status === "match" && isConfident(result)) redirect(`/g/${result.toolkit.slug}`);
   const suggestion = result.status === "match" ? result.toolkit : null;
+  const researchable = !looksLikeUrl(q) && parseResearchRequest({ name: q }, () => undefined).ok;
 
   return (
     <div className="space-y-10">
@@ -70,6 +73,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             Registration. If it does, Composio can add it as a custom MCP toolkit without anyone creating an OAuth app.
           </p>
           <ProbePanel defaultUrl={looksLikeUrl(q) ? (hasScheme(q) ? q : `https://${q}`) : ""} />
+          {researchable && (
+            <div className="space-y-3 pt-6">
+              <h2 className="text-xl font-semibold tracking-tight">Or read {q}&apos;s developer docs</h2>
+              <p className="leading-relaxed text-muted">
+                An agent reads the vendor&apos;s own docs and writes the setup guide: where to register an OAuth app,
+                what the redirect field is called, which scopes to ask for, and whether there&apos;s a review. Each line
+                says how it&apos;s known.
+              </p>
+              <ResearchPanel subject={{ name: q }} name={q} />
+            </div>
+          )}
         </section>
       )}
     </div>
