@@ -106,14 +106,19 @@ const guideCheck = isObject({
   unknowns: isArrayOf(isStr),
 });
 
-/** Validates model output in code too: structured outputs can still end early on max_tokens or a refusal. */
+/**
+ * Checks model output in code as well: not every provider enforces a schema, and the ones that
+ * do can still stop early.
+ */
+export function validateResearchedGuide(value: unknown): ParseResult {
+  const error = guideCheck(value, "guide");
+  return error ? { ok: false, error } : { ok: true, guide: value as ResearchedGuide };
+}
+
 export function parseResearchedGuide(text: string): ParseResult {
-  let value: unknown;
   try {
-    value = JSON.parse(text);
+    return validateResearchedGuide(JSON.parse(text));
   } catch {
     return { ok: false, error: "output is not valid JSON" };
   }
-  const error = guideCheck(value, "guide");
-  return error ? { ok: false, error } : { ok: true, guide: value as ResearchedGuide };
 }

@@ -12,10 +12,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "next": "16.5.0",
+    "node-html-parser": "^9.0.14",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tldts": "^7.6.6",
+    "undici": "^7.18.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

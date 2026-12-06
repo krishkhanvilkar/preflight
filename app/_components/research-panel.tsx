@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ResearchEvent, ResearchResult } from "@/lib/research/agent.ts";
+import type { ResearchEvent, ResearchResult } from "@/lib/research/pipeline.ts";
 import { researchedGuideAsMarkdown } from "@/lib/research/markdown.ts";
 import { parseSseFrames } from "@/lib/research/request.ts";
 import { CopyButton } from "./copy-button.tsx";
@@ -18,12 +18,12 @@ type State =
 const hostAndPath = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 function describe(e: ResearchEvent): string {
-  if (e.type === "search") return `Searched "${e.query}"`;
-  if (e.type === "fetch") return `Read ${hostAndPath(e.url)}`;
-  return "Writing the guide from its notes";
+  if (e.type === "plan") return `Reading the developer docs on ${e.domains.join(", ")}`;
+  if (e.type === "fetch") return `${e.ok ? "Read" : "Couldn't read"} ${hostAndPath(e.url)}`;
+  return `Writing the guide from ${e.pages} ${e.pages === 1 ? "page" : "pages"}`;
 }
 
-/** Runs the research agent through /api/research and shows its progress, then the guide. */
+/** Runs the research through /api/research and shows its progress, then the guide. */
 export function ResearchPanel({ subject, name }: { subject: Subject; name: string }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const log = useRef<ResearchEvent[]>([]);
@@ -94,7 +94,7 @@ export function ResearchPanel({ subject, name }: { subject: Subject; name: strin
         {running ? "Researching…" : state.status === "failed" ? "Try again" : `Research ${name}'s developer docs`}
       </button>
       <div aria-live="polite" className="space-y-2 text-sm">
-        {running && entries.length === 0 && <p className="text-muted">Starting. This takes about a minute.</p>}
+        {running && entries.length === 0 && <p className="text-muted">Finding the docs. This usually takes under a minute.</p>}
         {entries.length > 0 && (
           <ol className="max-w-3xl space-y-1 font-mono text-xs text-muted">
             {entries.map((e, i) => (

@@ -35,33 +35,67 @@ type ResolvedOptions = { fetch: typeof fetch; timeoutMs: number; lookup?: Lookup
 
 const DEFAULT_TIMEOUT_MS = 6_000;
 
-const PRIVATE_HOST =
-  /^(localhost|.*\.localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|\[.*\])$/i;
+const PRIVATE_NAME = /^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.home\.arpa)$/i;
+const IPV4 = /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
-/** Only public https hosts. Blocks the SSRF basics: loopback, private ranges, link-local, IPv6 literals. */
+/** Only public https hosts: no private names, no IPv4 literals outside public ranges, no IPv6 literals. */
 export function isAllowedUrl(raw: string): boolean {
   try {
     const u = new URL(raw);
-    return u.protocol === "https:" && !PRIVATE_HOST.test(u.hostname);
+    if (u.protocol !== "https:") return false;
+    const host = u.hostname.toLowerCase().replace(/\.$/, "");
+    if (!host || host.startsWith("[")) return false;
+    return IPV4.test(host) ? !isPrivateAddress(host) : !PRIVATE_NAME.test(host);
   } catch {
     return false;
   }
 }
 
-const PRIVATE_IPV6 = /^(::1?|f[cd][0-9a-f]{2}:.*|fe[89ab][0-9a-f]:.*|::ffff:.*)$/i;
+/**
+ * IPv4 ranges that aren't the public internet: this-network, private, carrier-grade NAT,
+ * loopback, link-local, IETF protocol, private, benchmarking, and multicast plus reserved.
+ */
+const NON_PUBLIC_V4: [string, number][] = [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["224.0.0.0", 3],
+];
 
-/** Loopback, private, link-local and unspecified addresses, IPv4 or IPv6. */
-export function isPrivateAddress(ip: string): boolean {
-  return ip.includes(":") ? PRIVATE_IPV6.test(ip) : PRIVATE_HOST.test(ip);
+function v4ToInt(ip: string): number | null {
+  const parts = ip.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+  return parts.reduce((acc, n) => acc * 256 + n, 0);
 }
 
-/** Real DNS for the API route. Fetch resolves again, so this narrows rebinding rather than closing it. */
+function inBlock(ip: number, [base, bits]: [string, number]): boolean {
+  const size = 2 ** (32 - bits);
+  return Math.floor(ip / size) === Math.floor((v4ToInt(base) ?? 0) / size);
+}
+
+/** Loopback, unspecified, unique-local, link-local, IPv4-mapped and NAT64 addresses. */
+const PRIVATE_IPV6 = /^(::1?|f[cd][0-9a-f]{0,2}:.*|fe[89ab][0-9a-f]?:.*|::ffff:.*|64:ff9b:.*)$/i;
+
+/** True for any address that isn't on the public internet. Input that doesn't parse counts as private. */
+export function isPrivateAddress(ip: string): boolean {
+  if (ip.includes(":")) return PRIVATE_IPV6.test(ip);
+  const n = v4ToInt(ip);
+  return n === null || NON_PUBLIC_V4.some((block) => inBlock(n, block));
+}
+
+/** Real DNS, as a fast pre-check. publicFetch repeats the check at connect time, which closes rebinding. */
 export const systemLookup: Lookup = async (hostname) => {
   const { lookup } = await import("node:dns/promises");
   return (await lookup(hostname, { all: true })).map((a) => a.address);
 };
 
-async function resolvesPublic(url: string, lookup?: Lookup): Promise<boolean> {
+export async function resolvesPublic(url: string, lookup?: Lookup): Promise<boolean> {
   if (!lookup) return true;
   try {
     const addresses = await lookup(new URL(url).hostname);

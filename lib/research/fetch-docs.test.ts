@@ -1,0 +1,112 @@
+import { describe, expect, test } from "vitest";
+import { fetchDoc, htmlToPage, pickLinks, type DocPage } from "./fetch-docs.ts";
+
+const prose = "Register an OAuth app in the developer console. ".repeat(12);
+const html = (body: string, title = "Docs") => `<html><head><title>${title}</title><script>steal()</script></head><body>${body}</body></html>`;
+const ok = (body: string, type = "text/html; charset=utf-8") => new Response(body, { status: 200, headers: { "content-type": type } });
+const redirect = (to: string) => new Response(null, { status: 302, headers: { location: to } });
+const publicDns = async () => ["93.184.216.34"];
+
+function fakeFetch(routes: Record<string, () => Response>) {
+  const calls: string[] = [];
+  const impl = (async (input: string | URL | Request) => {
+    const url = String(input);
+    calls.push(url);
+    const route = routes[url];
+    if (!route) return new Response("missing", { status: 404, headers: { "content-type": "text/html" } });
+    return route();
+  }) as typeof fetch;
+  return { impl, calls };
+}
+
+describe("fetchDoc", () => {
+  test("reads a docs page into text, dropping scripts and navigation", async () => {
+    const { impl } = fakeFetch({
+      "https://docs.acme.com/oauth": () => ok(html(`<nav>Home Pricing</nav><main><h1>OAuth apps</h1><p>${prose}</p></main>`, "OAuth apps")),
+    });
+    const page = await fetchDoc("https://docs.acme.com/oauth#top", { fetch: impl, lookup: publicDns });
+    expect(page?.url).toBe("https://docs.acme.com/oauth");
+    expect(page?.title).toBe("OAuth apps");
+    expect(page?.text).toContain("Register an OAuth app");
+    expect(page?.text).not.toContain("steal()");
+    expect(page?.text).not.toContain("Pricing");
+  });
+
+  test("follows redirects and checks every hop", async () => {
+    const { impl, calls } = fakeFetch({
+      "https://acme.com/docs": () => redirect("/docs/oauth"),
+      "https://acme.com/docs/oauth": () => ok(html(`<p>${prose}</p>`)),
+    });
+    expect((await fetchDoc("https://acme.com/docs", { fetch: impl, lookup: publicDns }))?.url).toBe("https://acme.com/docs/oauth");
+    expect(calls).toHaveLength(2);
+  });
+
+  test("refuses a redirect to a private address", async () => {
+    const { impl, calls } = fakeFetch({ "https://acme.com/docs": () => redirect("https://internal.acme.com/") });
+    const lookup = async (host: string) => (host === "internal.acme.com" ? ["10.0.0.5"] : ["93.184.216.34"]);
+    expect(await fetchDoc("https://acme.com/docs", { fetch: impl, lookup })).toBeNull();
+    expect(calls).toEqual(["https://acme.com/docs"]);
+  });
+
+  test("refuses http, private hosts, non-text responses and empty shells", async () => {
+    const { impl } = fakeFetch({
+      "https://acme.com/app.pdf": () => ok("%PDF", "application/pdf"),
+      "https://acme.com/spa": () => ok(html(`<div id="root"></div>`)),
+    });
+    for (const url of ["http://acme.com/docs", "https://localhost/docs", "https://acme.com/app.pdf", "https://acme.com/spa", "https://acme.com/404"]) {
+      expect(await fetchDoc(url, { fetch: impl, lookup: publicDns }), url).toBeNull();
+    }
+  });
+
+  test("treats a malformed redirect as an unreadable page instead of failing the run", async () => {
+    const { impl } = fakeFetch({ "https://acme.com/docs": () => redirect("http://[x") });
+    expect(await fetchDoc("https://acme.com/docs", { fetch: impl, lookup: publicDns })).toBeNull();
+  });
+
+  test("gives up after too many redirects", async () => {
+    const { impl } = fakeFetch({
+      "https://acme.com/a": () => redirect("/b"),
+      "https://acme.com/b": () => redirect("/c"),
+      "https://acme.com/c": () => redirect("/d"),
+      "https://acme.com/d": () => redirect("/e"),
+      "https://acme.com/e": () => ok(html(`<p>${prose}</p>`)),
+    });
+    expect(await fetchDoc("https://acme.com/a", { fetch: impl, lookup: publicDns })).toBeNull();
+  });
+});
+
+describe("htmlToPage", () => {
+  test("keeps https links, resolved and de-duplicated, including sidebar links", () => {
+    const page = htmlToPage(
+      html(`<nav><a href="/docs/oauth/apps">Create an OAuth app</a></nav><main><a href="/docs/oauth/apps#x">again</a><a href="javascript:x()">bad</a><a href="http://acme.com/insecure">http</a></main>`),
+      "https://acme.com/docs",
+    );
+    expect(page.links).toEqual([{ url: "https://acme.com/docs/oauth/apps", text: "Create an OAuth app" }]);
+  });
+});
+
+describe("pickLinks", () => {
+  const page = (links: DocPage["links"]): DocPage => ({ url: "https://acme.com/docs", title: "", text: "", links });
+
+  test("ranks OAuth pages on the vendor's domains and skips the rest", () => {
+    const picked = pickLinks(
+      [
+        page([
+          { url: "https://acme.com/blog/launch", text: "Our launch" },
+          { url: "https://developer.acme.com/docs/oauth/register-app", text: "Register an OAuth app" },
+          { url: "https://acme.com/docs/scopes", text: "OAuth scopes and permissions" },
+          { url: "https://evil.example/oauth/app", text: "OAuth app setup" },
+          { url: "https://acme.com/login", text: "Developer login" },
+          { url: "https://github.com/acme/oauth-app", text: "OAuth app sample" },
+          { url: "https://acme.com/docs/seen", text: "OAuth app" },
+          { url: "https://acme.com/app-integrations/slack", text: "Slack integration app" },
+          { url: "https://acme.com/blog/oauth-tips", text: "OAuth tips for app developers" },
+        ]),
+      ],
+      ["acme.com"],
+      new Set(["https://acme.com/docs/seen"]),
+      5,
+    );
+    expect([...picked].sort()).toEqual(["https://acme.com/docs/scopes", "https://developer.acme.com/docs/oauth/register-app"]);
+  });
+});

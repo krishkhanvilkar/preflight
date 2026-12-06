@@ -1,4 +1,4 @@
-import type { ResearchResult } from "@/lib/research/agent.ts";
+import type { ResearchResult } from "@/lib/research/pipeline.ts";
 import { CALLBACK } from "@/lib/composio.ts";
 import { EvidenceTag } from "./evidence-tag.tsx";
 
@@ -138,13 +138,13 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
 
       <footer className="space-y-3 border-t border-rule pt-5 text-sm leading-relaxed text-muted">
         <p>
-          Researched by an agent ({research.model}) on {new Date(research.researchedAt).toUTCString().slice(0, 16)}.{" "}
-          {g.coverage.documented} of {g.coverage.total} sourced lines trace to a page it read on{" "}
-          {g.officialDomains.join(", ") || "the vendor's site"}; the rest are marked Inferred. No person has checked
-          this guide yet. Research cost ${research.costUsd.toFixed(2)}.
+          Written by {research.model} on {new Date(research.researchedAt).toUTCString().slice(0, 16)} from{" "}
+          {research.retrievedUrls.length} pages our server read on {g.officialDomains.join(", ") || "the vendor's site"}.{" "}
+          {g.coverage.documented} of {g.coverage.total} sourced lines trace to one of those pages; the rest are marked
+          Inferred. No person has checked this guide yet.
         </p>
         <details>
-          <summary className="cursor-pointer">Pages the agent read ({research.retrievedUrls.length})</summary>
+          <summary className="cursor-pointer">Pages read ({research.retrievedUrls.length})</summary>
           <ul className="mt-2 space-y-1">
             {research.retrievedUrls.map((u) => (
               <li key={u} className="break-all">

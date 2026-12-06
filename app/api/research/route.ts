@@ -1,31 +1,28 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { getToolkit } from "@/lib/catalog/load.ts";
 import { createRateLimiter } from "@/lib/rate-limit.ts";
-import { ResearchError, runResearch, type ResearchResult } from "@/lib/research/agent.ts";
-import { createSpendTracker } from "@/lib/research/cost.ts";
+import { LlmError, llmConfigFromEnv } from "@/lib/research/llm.ts";
+import { ResearchError, runResearch, type ResearchResult } from "@/lib/research/pipeline.ts";
 import type { ResearchSubject } from "@/lib/research/prompts.ts";
 import { createResultCache, parseResearchRequest, sseFrame, subjectKey } from "@/lib/research/request.ts";
 import { sharePath } from "@/lib/research/share.ts";
 
-/** A research run is a few searches and fetches plus two model calls: about a minute. */
-export const maxDuration = 120;
+/** Two model calls and two rounds of page fetches: usually well under a minute. */
+export const maxDuration = 90;
 
-const TIME_LIMIT_MS = 100_000;
+const TIME_LIMIT_MS = 80_000;
 const RUNS_PER_HOUR = 3;
 const RUNS_PER_HOUR_ALL_USERS = 20;
+/** Each run is two model calls. The default keeps a free-tier key well inside its daily quota. */
+const DEFAULT_RUNS_PER_DAY = 50;
 const MAX_IN_FLIGHT = 3;
-/** Upper bound for one run: two research turns of up to 4 searches and 5 fetches each, plus the write-up. */
-const WORST_CASE_RUN_USD = 1.5;
-const DEFAULT_DAILY_BUDGET_USD = 5;
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
 const limiter = createRateLimiter({ limit: RUNS_PER_HOUR, windowMs: HOUR_MS });
-const globalLimiter = createRateLimiter({ limit: RUNS_PER_HOUR_ALL_USERS, windowMs: HOUR_MS });
+const hourly = createRateLimiter({ limit: RUNS_PER_HOUR_ALL_USERS, windowMs: HOUR_MS });
+const daily = createRateLimiter({ limit: Number(process.env.RESEARCH_RUNS_PER_DAY) || DEFAULT_RUNS_PER_DAY, windowMs: DAY_MS });
 let inFlight = 0;
 const cache = createResultCache<ResearchResult>({ ttlMs: DAY_MS, maxEntries: 200 });
-const budget = createSpendTracker(Number(process.env.RESEARCH_DAILY_BUDGET_USD) || DEFAULT_DAILY_BUDGET_USD);
-let client: Anthropic | undefined;
 
 /** On Vercel the platform sets these headers; elsewhere they can be forged, so everyone shares one bucket. */
 const clientKey = (request: Request) =>
@@ -41,19 +38,16 @@ function finished(subject: ResearchSubject, result: ResearchResult) {
 }
 
 function failureMessage(error: unknown): string {
-  if (error instanceof ResearchError) return error.message;
-  if (error instanceof Anthropic.APIUserAbortError || (error instanceof Error && error.name === "TimeoutError")) {
+  if (error instanceof ResearchError || error instanceof LlmError) return error.message;
+  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
     return "The research took longer than its time limit.";
-  }
-  if (error instanceof Anthropic.RateLimitError || error instanceof Anthropic.InternalServerError) {
-    return "The model is busy right now. Try again in a minute.";
   }
   return "The research failed before it finished.";
 }
 
 /**
  * POST /api/research  { slug } | { name }  →  text/event-stream
- * Events: search { query }, fetch { url }, writing, done { result, share }, error { message }.
+ * Events: plan { domains }, fetch { url, ok }, writing { pages }, done { result, share }, error { message }.
  * Refusals before streaming come back as JSON with a reason the page can act on.
  */
 export async function POST(request: Request) {
@@ -74,7 +68,8 @@ export async function POST(request: Request) {
     });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  const config = llmConfigFromEnv();
+  if (!config) {
     return refuse(503, "not_configured", "Live research isn't switched on for this deployment.");
   }
   if (inFlight >= MAX_IN_FLIGHT) {
@@ -87,44 +82,28 @@ export async function POST(request: Request) {
       "retry-after": String(decision.retryAfterSeconds),
     });
   }
-  const everyone = globalLimiter("all");
-  if (!everyone.allowed) {
-    return refuse(503, "busy", "This demo has run its research quota for the hour. Try again later.", {
-      "retry-after": String(everyone.retryAfterSeconds),
-    });
-  }
-  const spend = budget.reserve(WORST_CASE_RUN_USD);
-  if (!spend) {
-    return refuse(503, "budget", "Today's research budget is used up. Try again tomorrow.");
+  for (const [limit, message] of [
+    [hourly, "This demo has run its research quota for the hour. Try again later."],
+    [daily, "This demo has run its research quota for today. Try again tomorrow."],
+  ] as const) {
+    const shared = limit("all");
+    if (!shared.allowed) return refuse(503, "busy", message, { "retry-after": String(shared.retryAfterSeconds) });
   }
 
-  client ??= new Anthropic();
-  const anthropic = client;
   const abort = new AbortController();
   const signal = AbortSignal.any([request.signal, abort.signal, AbortSignal.timeout(TIME_LIMIT_MS)]);
 
   inFlight += 1;
   return stream(
     async (send) => {
-      let completed = false;
       try {
-        const result = await runResearch({
-          client: anthropic,
-          subject,
-          signal,
-          onEvent: (e) => send(e.type, e),
-          onCost: (usd) => spend.add(usd),
-        });
-        completed = true;
+        const result = await runResearch({ config, subject, signal, onEvent: (e) => send(e.type, e) });
         cache.set(key, result);
         send("done", finished(subject, result));
       } catch (error) {
-        // A model call that failed or was cut off still cost something: charge the reservation.
-        completed = error instanceof ResearchError;
-        console.error("research failed", key, error);
+        console.error("research failed", key, error instanceof LlmError ? { kind: error.kind, status: error.status, detail: error.detail } : error);
         send("error", { message: failureMessage(error) });
       } finally {
-        spend.settle(completed);
         inFlight -= 1;
       }
     },

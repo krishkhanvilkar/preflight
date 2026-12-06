@@ -1,7 +1,7 @@
 import type { EvidenceLabel } from "../steps.ts";
 import type { ResearchedGuide } from "./schema.ts";
 
-/** Sites that re-host or discuss vendor docs. Never official, and blocked from the agent's tools. */
+/** Sites that re-host or discuss vendor docs. Never official, never crawled. */
 export const AGGREGATOR_DOMAINS = [
   "medium.com",
   "dev.to",

@@ -1,4 +1,5 @@
 import { isAllowedUrl, probeOAuth, systemLookup } from "@/lib/probe.ts";
+import { publicFetch } from "@/lib/public-fetch.ts";
 import { createRateLimiter } from "@/lib/rate-limit.ts";
 
 const PROBES_PER_MINUTE = 10;
@@ -22,6 +23,6 @@ export async function GET(request: Request) {
     );
   }
 
-  const result = await probeOAuth(url, { lookup: systemLookup });
+  const result = await probeOAuth(url, { lookup: systemLookup, fetch: publicFetch });
   return Response.json(result, { headers: { "cache-control": "no-store" } });
 }

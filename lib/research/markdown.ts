@@ -1,5 +1,5 @@
 import { CALLBACK } from "../composio.ts";
-import type { ResearchResult } from "./agent.ts";
+import type { ResearchResult } from "./pipeline.ts";
 
 /** Model-written text is plain text: escape anything Markdown would turn into a link, image or code. */
 const md = (text: string) => text.replace(/[\\`*_[\]()<>!|]/g, "\\$&");
@@ -48,7 +48,7 @@ export function researchedGuideAsMarkdown(name: string, r: ResearchResult): stri
   if (g.unknowns.length) lines.push("## Still unknown", "", ...g.unknowns.map((u) => `- ${md(u)}`), "");
   lines.push(
     "---",
-    `Researched by an agent (${r.model}) from ${r.retrievedUrls.length} pages on ${r.researchedAt.slice(0, 10)}. ` +
+    `Written by ${r.model} from ${r.retrievedUrls.length} vendor pages read on ${r.researchedAt.slice(0, 10)}. ` +
       `${g.coverage.documented} of ${g.coverage.total} sourced lines trace to the vendor's own docs. Not yet checked by a person.`,
   );
   return lines.join("\n");

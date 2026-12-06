@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
-import type { ResearchResult } from "./agent.ts";
+import type { ResearchResult } from "./pipeline.ts";
 import { subjectName, type ResearchSubject } from "./prompts.ts";
 
 /** Longest token accepted, which keeps share links well inside common URL limits. */
