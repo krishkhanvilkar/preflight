@@ -52,6 +52,7 @@ It is stateless JSON-RPC over the Streamable HTTP transport (`app/api/mcp/route.
 - **The facts that cost a developer a day are console facts, not OAuth facts.** Strava's redirect field is called "Authorization Callback Domain" and takes a domain, not a URL. Strava apps need review past 10 connected athletes. Deel blocks app creation until a due-diligence check passes. The guide's fields (console, redirect field, review, blockers) are built around these.
 - **What gets read matters more than which model reads it.** On Deel the first guide came from one page and was useless. Following links two levels deep gave ten pages, the console path and the gate. The evals and the Deel run found nine problems, each in my own code rather than in a model.
 - **Free models fail by leaving things out, not by inventing them.** In every round in the table below, no model got a fact wrong; they differed in how much they missed and whether they finished. That is why "missed" and "wrong" are scored apart, and why a missed fact shows as Unknown instead of a guess.
+- **Documented is not the same as right.** A Databricks guide came back with 15 of 17 lines Documented from ten real Databricks pages, and answered the wrong question: it explained service-principal (machine-to-machine) secrets, while Composio's Databricks toolkit needs a user-consent OAuth app. Evidence labels check where a line came from, not whether it answers the developer's question, so a person reads each stored guide before it ships, and this one didn't.
 - **Name matching needs restraint.** One edit turns "Strava" (not on Composio) into "Strale" (on it), so a spelling match is offered as "Did you mean…?" and never taken as the answer. The edge-case set is in `evals/live-run.md` (`node scripts/live-run.ts`).
 
 ## How it works
@@ -147,6 +148,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 
 ## Limitations
 
+- One ready-made guide ships (Azure DevOps). On 7 Dec the deep model timed out on every other app; the fast model's versions of Vercel and Canvas were too thin to store, Deel hit a 503, and Lark's docs need JavaScript (below). Any library app can still be researched live from its page.
 - The catalog is a snapshot from the last `npm run sync`, not live.
 - Vendors whose docs are rendered entirely by JavaScript can't be read without a headless browser, which this zero-cost setup doesn't run. The guide says how many pages it read, so a thin result is visible.
 - The research route needs up to 180 s (`maxDuration`). On Vercel that needs fluid compute, which the Hobby plan has.
