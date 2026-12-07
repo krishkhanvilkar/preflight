@@ -1,0 +1,41 @@
+{
+  "app": "Linear",
+  "label": "chain",
+  "seconds": 113.937,
+  "answeredBy": null,
+  "fallbacks": [
+    "gemini-3.5-flash-lite unavailable",
+    "nvidia/nemotron-3-ultra-550b-a55b timeout"
+  ],
+  "draft": null,
+  "pages": 0,
+  "error": "unavailable 503",
+  "facts": [
+    {
+      "id": "console",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-field",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-takes",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "review",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "own-workspace",
+      "verdict": "missed",
+      "said": null
+    }
+  ],
+  "result": null
+}

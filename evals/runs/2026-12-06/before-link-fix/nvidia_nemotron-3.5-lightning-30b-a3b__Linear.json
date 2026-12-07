@@ -1,0 +1,37 @@
+{
+  "app": "Linear",
+  "label": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "seconds": 12.301,
+  "answeredBy": null,
+  "fallbacks": [],
+  "pages": 0,
+  "error": "ResearchError: The model doesn't know where this app's developer docs are. Check the spelling, or try the vendor's own name.",
+  "facts": [
+    {
+      "id": "console",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-field",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-takes",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "review",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "own-workspace",
+      "verdict": "missed",
+      "said": null
+    }
+  ],
+  "result": null
+}

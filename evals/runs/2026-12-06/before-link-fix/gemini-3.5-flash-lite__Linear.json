@@ -1,0 +1,193 @@
+{
+  "app": "Linear",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 6.999,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://linear.app/settings/api/applications/new",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "redirect callback URLs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "right"
+    },
+    {
+      "id": "own-workspace",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "linear.app"
+      ],
+      "summary": "To register an OAuth app with Linear, navigate to the developer settings page in your workspace, create a new application, configure your redirect URIs, and obtain your client ID and secret.",
+      "difficulty": "Easy",
+      "difficultyReason": "Creating an OAuth app is self-serve via the web console in a few steps.",
+      "developerConsoleUrl": "https://linear.app/settings/api/applications/new",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "A Linear workspace (it is recommended to create one for managing the OAuth application)",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the Create OAuth app page",
+          "detail": "Go to the OAuth application creation form in the Linear developer settings.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Configure Application Details",
+          "detail": "Fill in the required application settings, including redirect callback URLs.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Read access for the user’s account. This scope will always be present.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "write",
+          "purpose": "Write access for the user’s account.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "issues:create",
+          "purpose": "Allows creating and updating issues, creating their attachments, subscribing and unsubscribing from issues, and uploading files and images.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "comments:create",
+          "purpose": "Allows creating new issue comments and uploading files and images. Does not allow editing comments.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "timeSchedule:write",
+          "purpose": "Allows creating and modifying time schedules.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "admin",
+          "purpose": "User actor only. Grants access to admin-level endpoints.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "oauth:create",
+          "purpose": "Allows creating OAuth applications.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:read",
+          "purpose": "App actor only. Allows reading customer data.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:write",
+          "purpose": "App actor only. Allows writing customer data.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:read",
+          "purpose": "App actor only. Allows reading initiatives.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:write",
+          "purpose": "App actor only. Allows writing initiatives.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customView:read",
+          "purpose": "App actor only. Allows reading workspace-wide shared views.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:mentionable",
+          "purpose": "App actor only. Allows users to mention the app.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:assignable",
+          "purpose": "App actor only. Allows users to delegate issues to the app.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": "To make your agent available to other workspaces, submit your agent to Linear’s integration directory.",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/agents"
+      },
+      "redirectUriField": {
+        "name": "redirect callback URLs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/oauth-2-0-authentication"
+      },
+      "blockers": [],
+      "unknowns": [
+        "What specific account types or paid plans are required to create an OAuth application.",
+        "The exact review timeline and process details for submitting an agent to Linear's integration directory."
+      ],
+      "coverage": {
+        "documented": 19,
+        "total": 19
+      }
+    },
+    "retrievedUrls": [
+      "https://linear.app/developers",
+      "https://linear.app/developers/oauth-2-0-authentication",
+      "https://linear.app/developers/oauth-actor-authorization",
+      "https://linear.app/developers/oauth-app-manifests",
+      "https://linear.app/developers/sdk",
+      "https://linear.app/developers/agents",
+      "https://linear.app/developers/graphql",
+      "https://linear.app/developers/file-storage-authentication"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T20:50:21.759Z"
+  }
+}

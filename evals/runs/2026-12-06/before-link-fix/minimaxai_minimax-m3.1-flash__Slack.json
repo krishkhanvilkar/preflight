@@ -1,0 +1,231 @@
+{
+  "app": "Slack",
+  "label": "minimaxai/minimax-m3.1-flash",
+  "seconds": 108.884,
+  "answeredBy": "minimaxai/minimax-m3.1-flash",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URLs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "distribution",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "You create a Slack app from the app settings page, which is reached through Slack's app management console. The docs point to a \"Create new app\" button that opens the app creation page, but the fetched pages do not give the console URL itself. You need a Slack workspace, and to install the app you need privileges to install apps, which may require an Admin or Owner. The OAuth v2 flow uses a \"Redirect URLs\" field on the OAuth & Permissions page. Scopes are granular and chosen by you; the docs list examples such as chat:write, commands, incoming-webhook, channels:read, channels:history, search:read, and authorizations:read, but the fetched scopes page did not include the per-scope descriptions needed to state what each grants. The pages do not describe a review, verification, or security assessment, a limited pre-review mode, or any time-to-connect or time-to-production, so those stay unknown.",
+      "difficulty": "Medium",
+      "difficultyReason": "Creating the app and adding scopes are self-serve, but installing the app requires privileges to install apps in a workspace, which may mean getting an Admin or Owner involved. The docs do not describe a review step, and they do not state whether a paid plan is needed.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "Slack workspace",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+        },
+        {
+          "item": "Privileges to install apps in the workspace (you may need an Admin or Owner)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+        },
+        {
+          "item": "A workspace to build in; the docs recommend a developer sandbox if you do not have one",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create the app",
+          "detail": "Open the app creation flow, click \"Create New App\", select \"Pick features\", click \"Continue\", enter your App Name, and select the workspace where you will build and test the app. The docs say you can still distribute the app to other workspaces later regardless of which workspace you pick.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/using-token-rotation/"
+        },
+        {
+          "title": "Note the Client ID and Client Secret",
+          "detail": "On the Basic Information page, scroll down to the App Credentials section and copy the Client ID and Client Secret. These are the values you put into Composio as the custom auth config credentials.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+        },
+        {
+          "title": "Add the redirect URL",
+          "detail": "In the left navigation, open OAuth & Permissions and scroll down to Redirect URLs. Add https://backend.composio.dev/api/v3/toolkits/auth/callback to the list of Redirect URLs. Slack requires the redirect URL to use HTTPS, and the value must match or be a subdirectory of a configured Redirect URL. A Redirect URL cannot contain an anchor (#).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+        },
+        {
+          "title": "Add scopes",
+          "detail": "In the OAuth & Permissions page, scroll to Scopes and add the scopes your app needs. You must add at least one bot scope to get a bot user added to your app. You can mark scopes as optional either in app settings or through bot_optional and user_optional in the app manifest.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+        },
+        {
+          "title": "Redirect the user to Slack to approve",
+          "detail": "Direct the user to https://slack.com/oauth/v2/authorize with your client_id, the scope parameter for bot scopes, the user_scope parameter for user scopes, and a redirect_uri. The redirect_uri must use HTTPS.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Wait for the user to approve",
+          "detail": "The user signs in, chooses a workspace, and approves the requested scopes on the authorization screen. Slack then redirects back to your redirect_uri with a temporary authorization code.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Exchange the code for an access token",
+          "detail": "Your server sends the code, client_id, and client_secret to the oauth.v2.access API endpoint. If you sent a redirect_uri in the authorize step, send the same redirect_uri value in this step or you will get a bad_redirect_uri error.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "chat:write",
+          "purpose": "Used in the docs as the example bot scope for a basic app that posts messages.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Used in the docs as an example bot scope. The fetched pages do not describe what it grants.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "incoming-webhook",
+          "purpose": "Used in the docs as an example bot scope for posting to a channel via webhook. The fetched pages do not describe what it grants.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "channels:read",
+          "purpose": "Used in the docs as an example bot scope. The fetched pages do not describe what it grants.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "channels:history",
+          "purpose": "The docs state that asking for channels:history grants a user token access to conversations.history for any public channel.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/tokens/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Used in the docs as an example user scope. The fetched pages do not describe what it grants.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "authorizations:read",
+          "purpose": "Grants permission to list authorizations associated with the Events API. It may only be used with an app-level token.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/authorizations.read/"
+        },
+        {
+          "name": "managed_apps:install",
+          "purpose": "Install managed child apps on workspaces. It is not available for developers to request and is reserved for Slack partners that use the Add to Slack feature to create apps on behalf of users.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/managed_apps.install/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": "The fetched pages do not say that a review, verification, security assessment, or marketplace approval is required before users outside your own workspace can connect. The one approval-related item in the pages is the \"Share Your App with Other Workspaces\" flow on the Manage Distribution page, where the docs say you must follow the steps to get green checks on all of those sections and then click \"Activate Public Distribution\". That flow is required for Enterprise org-level scopes and for the app to be installed on more than one workspace. The docs also state that app installation does not bypass an organization's admin approved apps settings, so a target workspace's admins can still restrict installs.",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+      },
+      "redirectUriField": {
+        "name": "Redirect URLs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/authorizing-with-postman/"
+      },
+      "blockers": [
+        {
+          "blocker": "Your app must be able to be installed on more than one workspace if you request Enterprise org-level scopes, such as scopes starting with admin.* or auditlogs:read.",
+          "fallback": "Skip Enterprise org-level scopes. The docs show the same OAuth flow works with ordinary bot and user scopes for a single workspace. A fallback for the whole-product case is the legacy single-workspace app path: the tokens page says that if you are building a tool for your own team, you can create a single-workspace app with only the scopes it needs, and that legacy bot tokens can be obtained for internal integrations through the app management console. Legacy workspace apps were fully deprecated as of August 2021 and are not recommended for new apps, and legacy custom integration tokens are also not recommended, so this fallback is for your own team only, not for distribution to other customers."
+        },
+        {
+          "blocker": "You need privileges to install apps in the workspace you build in, and the docs say you may need to contact an Admin or Owner.",
+          "fallback": "Use the developer sandbox that the quickstart recommends if you do not have a workspace, and install the app only in that sandbox."
+        },
+        {
+          "blocker": "Installing into a customer's workspace can be blocked by that organization's admin approved apps settings.",
+          "fallback": "The docs say install attempts do not bypass admin approved apps settings, so the workspace admin has to approve the app."
+        }
+      ],
+      "unknowns": [
+        "What is the exact developer console URL for creating a Slack app? The pages describe a \"Create new app\" button and the App Management page, but do not print the console URL.",
+        "Does a paid plan or a verified domain apply? The pages do not say.",
+        "What does each scope grant? The scopes reference page did not include the per-scope descriptions in the fetched text.",
+        "Is a review, verification, security assessment, or marketplace approval required before users outside the developer's own workspace can connect, and how long does it take? The pages do not say.",
+        "Until approval, who can connect? The pages do not describe a limited mode, test-user list, or user cap for new apps.",
+        "How long does it take to a first working connection and to production? The pages give no durations.",
+        "Does the app creation page require a specific account type or admin role? The pages only say a workspace with privileges to install apps is needed.",
+        "What does the \"Share Your App with Other Workspaces\" green-check flow involve and how long does it take? The pages only say to follow the steps and click \"Activate Public Distribution\"."
+      ],
+      "coverage": {
+        "documented": 20,
+        "total": 20
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/quickstart/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/",
+      "https://docs.slack.dev/reference/scopes/managed_apps.install/",
+      "https://docs.slack.dev/authentication/authorizing-with-postman/"
+    ],
+    "model": "minimaxai/minimax-m3.1-flash",
+    "researchedAt": "2026-12-06T20:54:16.429Z"
+  }
+}

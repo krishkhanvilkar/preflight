@@ -1,0 +1,180 @@
+{
+  "app": "Linear",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 6.98,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://linear.app/settings/api/applications/new",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "redirect callback URLs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "right"
+    },
+    {
+      "id": "own-workspace",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "linear.app"
+      ],
+      "summary": "To register an OAuth app with Linear, navigate to the Linear developer settings or use the OAuth app manifests format to create a new application, configure your redirect URIs, and obtain your client ID and secret for Composio.",
+      "difficulty": "Easy",
+      "difficultyReason": "Creating an OAuth application in Linear is self-serve and can be done directly via the developer settings or using manifests in minutes.",
+      "developerConsoleUrl": "https://linear.app/settings/api/applications/new",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Create an OAuth2 Application",
+          "detail": "Go to https://linear.app/settings/api/applications/new to create a new OAuth2 Application and configure the redirect callback URLs to your application.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Read access for the user’s account. This scope will always be present.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "write",
+          "purpose": "Write access for the user’s account.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "issues:create",
+          "purpose": "Allows creating and updating issues, creating their attachments, subscribing and unsubscribing from issues, and uploading files and images.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "comments:create",
+          "purpose": "Allows creating new issue comments and uploading files and images. Does not allow editing comments.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "timeSchedule:write",
+          "purpose": "Allows creating and modifying time schedules",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "admin",
+          "purpose": "Grants access to admin-level endpoints. Request it only when needed (User actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "oauth:create",
+          "purpose": "Allows creating OAuth applications.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:read",
+          "purpose": "Allows reading customer data (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:write",
+          "purpose": "Allows writing customer data (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:read",
+          "purpose": "Allows reading initiatives (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:write",
+          "purpose": "Allows writing initiatives (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customView:read",
+          "purpose": "Allows reading workspace-wide shared views, not team, project, or initiative views (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:mentionable",
+          "purpose": "Allows users to mention the app (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:assignable",
+          "purpose": "Allows users to delegate issues to the app. It does not enable ordinary issue assignment (App actor only).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": "redirect callback URLs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/oauth-2-0-authentication"
+      },
+      "blockers": [],
+      "unknowns": [
+        "What account type, paid plan, admin role, or verified domain are needed first.",
+        "Is there a review, verification, security assessment or marketplace approval before users outside the developer's own account or workspace can connect?",
+        "Who can connect until review, including test-user limits or user caps."
+      ],
+      "coverage": {
+        "documented": 16,
+        "total": 17
+      }
+    },
+    "retrievedUrls": [
+      "https://linear.app/developers",
+      "https://linear.app/developers/oauth-2-0-authentication",
+      "https://linear.app/developers/oauth-actor-authorization",
+      "https://linear.app/developers/oauth-app-manifests",
+      "https://linear.app/developers/sdk",
+      "https://linear.app/developers/agents",
+      "https://linear.app/developers/graphql",
+      "https://linear.app/developers/file-storage-authentication"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T21:15:28.047Z"
+  }
+}

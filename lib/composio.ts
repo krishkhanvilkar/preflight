@@ -6,6 +6,10 @@ export const CALLBACK = {
   source: "https://docs.composio.dev/docs/authentication/programmatic-auth-configs",
 } as const;
 
+/** What to type into a vendor's redirect field: the callback URL, or only its host when the field takes a domain. */
+export const callbackFor = (takes: "url" | "domain" | "unknown") =>
+  takes === "domain" ? new URL(CALLBACK.current).host : CALLBACK.current;
+
 export const DOCS = {
   managedVsCustom: "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
   whiteLabeling: "https://docs.composio.dev/docs/authentication/white-labeling-authentication",

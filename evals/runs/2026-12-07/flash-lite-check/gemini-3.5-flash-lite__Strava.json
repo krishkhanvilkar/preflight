@@ -1,0 +1,48 @@
+{
+  "app": "Strava",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 13.597,
+  "answeredBy": null,
+  "fallbacks": [],
+  "draft": null,
+  "pages": 0,
+  "error": "unavailable 503",
+  "facts": [
+    {
+      "id": "console",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-field",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-takes",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "review",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "limited-mode",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "subscription",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "athlete-cap",
+      "verdict": "missed",
+      "said": null
+    }
+  ],
+  "result": null
+}

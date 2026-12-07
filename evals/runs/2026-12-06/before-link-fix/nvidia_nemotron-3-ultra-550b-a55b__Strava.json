@@ -1,0 +1,194 @@
+{
+  "app": "Strava",
+  "label": "nvidia/nemotron-3-ultra-550b-a55b",
+  "seconds": 47.876,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "pages": 6,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://www.strava.com/settings/api",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Authorization Callback Domain",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "domain",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "subscription",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "athlete-cap",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "strava.com"
+      ],
+      "summary": "Strava uses OAuth2 for authentication. Developers must register an application at https://www.strava.com/settings/api after creating a Strava account and obtaining a Strava subscription (paid plan). New apps start in single-player mode (only the developer's account), can be upgraded to 10 athletes via the dashboard, and require a review to scale beyond 10 athletes. The redirect field is called \"Authorization Callback Domain\" and accepts a domain/host. Scopes include read, read_all, profile:read_all, profile:write, activity:read, activity:read_all, activity:write.",
+      "difficulty": "Medium",
+      "difficultyReason": "Requires a paid Strava subscription, manual app creation in the dashboard, and a review process to scale beyond 10 athletes.",
+      "developerConsoleUrl": "https://www.strava.com/settings/api",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "review",
+      "prerequisites": [
+        {
+          "item": "Strava account",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "item": "Strava subscription (paid plan)",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create a Strava account",
+          "detail": "Go to https://www.strava.com/register and sign up if you don't already have an account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Obtain a Strava subscription",
+          "detail": "A Strava subscription is required before creating an app.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Open the API settings page",
+          "detail": "Log in and go to https://www.strava.com/settings/api.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Create the application",
+          "detail": "Fill in the application details including category and club (optional). You will receive a Client ID and Client Secret.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Set the Authorization Callback Domain",
+          "detail": "Enter a domain (e.g., localhost for development, or your production domain). The redirect_uri used in OAuth requests must be within this domain.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Read public segments, public routes, public profile data, public posts, public events, club feeds, and leaderboards",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "read_all",
+          "purpose": "Read private routes, private segments, and private events for the user",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "profile:read_all",
+          "purpose": "Read all profile information even if the user has set their profile visibility to Followers or Only You",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "profile:write",
+          "purpose": "Update the user's weight and Functional Threshold Power (FTP), and access to star or unstar segments on their behalf",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:read",
+          "purpose": "Read the user's activity data for activities visible to Everyone and Followers, excluding privacy zone data. Required for activity webhooks.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:read_all",
+          "purpose": "Same as activity:read plus privacy zone data and access to read activities with visibility set to Only You",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:write",
+          "purpose": "Create manual activities and uploads, and edit any activities visible to the app based on activity read access level",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        }
+      ],
+      "review": {
+        "required": "yes",
+        "name": "App review",
+        "detail": "After reaching 10 connected athletes, you must submit your app for review to scale further. The review process is not described in detail.",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "redirectUriField": {
+        "name": "Authorization Callback Domain",
+        "takes": "domain",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "blockers": [
+        {
+          "blocker": "Strava subscription (paid plan) required to create an app",
+          "fallback": "None mentioned; no API key alternative is documented."
+        }
+      ],
+      "unknowns": [
+        "What exactly does the app review process involve?",
+        "How long does the app review take?",
+        "Are there any additional requirements (e.g., privacy policy, terms of service) for the review?",
+        "Can the Authorization Callback Domain accept a full URL or only a domain/host?",
+        "Is there a way to request a higher athlete limit before the review?",
+        "Does the single-player mode allow any test users besides the developer's own account?"
+      ],
+      "coverage": {
+        "documented": 16,
+        "total": 16
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.strava.com/docs/authentication/",
+      "https://www.strava.com/login",
+      "https://developers.strava.com/docs/reference/",
+      "https://developers.strava.com/",
+      "https://developers.strava.com/docs/getting-started/",
+      "https://developers.strava.com/docs/webhooks/"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-06T20:50:57.567Z"
+  }
+}

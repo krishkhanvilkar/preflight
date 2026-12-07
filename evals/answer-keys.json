@@ -1,0 +1,221 @@
+{
+  "$comment": "Facts checked by hand against each vendor's own docs on the date given. A check is what the scorer compares; the claim is what a person reads. Patterns are case-insensitive regular expressions.",
+  "keys": [
+    {
+      "app": "Strava",
+      "checkedOn": "2026-12-07",
+      "facts": [
+        {
+          "id": "console",
+          "claim": "Apps are created at strava.com/settings/api.",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "console", "pattern": "strava\\.com/settings/api" }
+        },
+        {
+          "id": "redirect-field",
+          "claim": "The console field is \"Authorization Callback Domain\".",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "redirectField", "pattern": "callback domain" }
+        },
+        {
+          "id": "redirect-takes",
+          "claim": "That field takes a domain, not a URL.",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "takes", "expected": "domain" }
+        },
+        {
+          "id": "review",
+          "claim": "Past 10 connected athletes the app must be submitted for review.",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "review", "accept": ["yes"] }
+        },
+        {
+          "id": "limited-mode",
+          "claim": "New apps start in single-player mode: only the developer's own account can connect.",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "mentions", "pattern": "single[- ]player|only (your|the developer'?s) own" }
+        },
+        {
+          "id": "subscription",
+          "claim": "Creating an app needs a Strava subscription.",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "mentions", "pattern": "subscription" }
+        },
+        {
+          "id": "athlete-cap",
+          "claim": "After upgrading in the API settings, the cap is 10 athletes until review.",
+          "source": "https://developers.strava.com/docs/getting-started/",
+          "check": { "kind": "mentions", "pattern": "\\b10\\b[^.]{0,40}athlete|athlete[^.]{0,40}\\b10\\b" }
+        }
+      ]
+    },
+    {
+      "app": "Linear",
+      "checkedOn": "2026-12-07",
+      "facts": [
+        {
+          "id": "console",
+          "claim": "OAuth apps are created under Settings, API, Applications.",
+          "source": "https://linear.app/developers/oauth-2-0-authentication",
+          "check": { "kind": "console", "pattern": "linear\\.app/settings/api" }
+        },
+        {
+          "id": "redirect-field",
+          "claim": "The app form takes redirect callback URLs.",
+          "source": "https://linear.app/developers/oauth-2-0-authentication",
+          "check": { "kind": "redirectField", "pattern": "callback|redirect" }
+        },
+        {
+          "id": "redirect-takes",
+          "claim": "Callbacks are full URLs.",
+          "source": "https://linear.app/developers/oauth-2-0-authentication",
+          "check": { "kind": "takes", "expected": "url" }
+        },
+        {
+          "id": "review",
+          "claim": "The docs describe no review before other workspaces connect. Claiming one is a fabrication.",
+          "source": "https://linear.app/developers/oauth-2-0-authentication",
+          "check": { "kind": "review", "accept": ["no", "unknown"] }
+        },
+        {
+          "id": "own-workspace",
+          "claim": "Linear recommends a separate workspace for managing the OAuth app, since every admin can see it.",
+          "source": "https://linear.app/developers/oauth-2-0-authentication",
+          "check": { "kind": "mentions", "pattern": "(separate|dedicated|new|its own) workspace|create a workspace" }
+        }
+      ]
+    },
+    {
+      "app": "Notion",
+      "checkedOn": "2026-12-07",
+      "facts": [
+        {
+          "id": "console",
+          "claim": "OAuth integrations are created in the developer portal (app.notion.com/developers/connections; older notion.so links redirect).",
+          "source": "https://developers.notion.com/guides/authorization/overview",
+          "check": { "kind": "console", "pattern": "notion\\.(com|so)/(developers|my-integrations|profile/integrations)" }
+        },
+        {
+          "id": "redirect-field",
+          "claim": "The form's OAuth section takes redirect URI(s).",
+          "source": "https://developers.notion.com/guides/authorization/overview",
+          "check": { "kind": "redirectField", "pattern": "redirect uri" }
+        },
+        {
+          "id": "redirect-takes",
+          "claim": "Redirect URIs are full URLs.",
+          "source": "https://developers.notion.com/guides/authorization/overview",
+          "check": { "kind": "takes", "expected": "url" }
+        },
+        {
+          "id": "review",
+          "claim": "\"Marketplace submission or review is not required\" to start authorizing.",
+          "source": "https://developers.notion.com/guides/authorization/overview",
+          "check": { "kind": "review", "accept": ["no"] }
+        },
+        {
+          "id": "install-scope",
+          "claim": "The installation scope (any workspace, or chosen workspaces) can't be changed after creation.",
+          "source": "https://developers.notion.com/guides/authorization/overview",
+          "check": { "kind": "mentions", "pattern": "installation scope|can(no|')?t be changed|any workspace" }
+        }
+      ]
+    },
+    {
+      "app": "Slack",
+      "checkedOn": "2026-12-07",
+      "facts": [
+        {
+          "id": "console",
+          "claim": "Apps are managed at api.slack.com/apps.",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/",
+          "check": { "kind": "console", "pattern": "api\\.slack\\.com/apps" }
+        },
+        {
+          "id": "redirect-field",
+          "claim": "Redirect URLs are set under OAuth & Permissions.",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/",
+          "check": { "kind": "redirectField", "pattern": "redirect url" }
+        },
+        {
+          "id": "redirect-takes",
+          "claim": "Redirect URLs are full URLs.",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/",
+          "check": { "kind": "takes", "expected": "url" }
+        },
+        {
+          "id": "review",
+          "claim": "Marketplace review is optional for installing in other workspaces, so either answer is defensible; the nuance facts below carry the substance.",
+          "source": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "check": { "kind": "review", "accept": ["no", "yes"] }
+        },
+        {
+          "id": "https",
+          "claim": "Redirect URLs must use HTTPS.",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/",
+          "check": { "kind": "mentions", "pattern": "https" }
+        },
+        {
+          "id": "distribution",
+          "claim": "An app that isn't distributed installs only on the workspace that owns it.",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/",
+          "check": { "kind": "mentions", "pattern": "distribut|workspace that owns|own workspace|development workspace" }
+        },
+        {
+          "id": "unlisted-rate-limit",
+          "claim": "Commercially distributed apps outside the Marketplace get conversations.history and .replies at 1 request a minute, 15 messages each.",
+          "source": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "check": { "kind": "mentions", "pattern": "conversations\\.(history|replies)|1 request (a|per) minute|15 (messages|objects)" }
+        }
+      ]
+    },
+    {
+      "app": "Zoom",
+      "checkedOn": "2026-12-07",
+      "facts": [
+        {
+          "id": "console",
+          "claim": "Apps are built on the Zoom App Marketplace (marketplace.zoom.us).",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "console", "pattern": "marketplace\\.zoom\\.us" }
+        },
+        {
+          "id": "redirect-field",
+          "claim": "The field is \"OAuth redirect URL\" in the Basic Info page's OAuth Information section.",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "redirectField", "pattern": "redirect url" }
+        },
+        {
+          "id": "redirect-takes",
+          "claim": "It takes a full URL.",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "takes", "expected": "url" }
+        },
+        {
+          "id": "review",
+          "claim": "Publishing to the Marketplace goes through Zoom's app review.",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "review", "accept": ["yes"] }
+        },
+        {
+          "id": "limited-mode",
+          "claim": "Until published, only members of the developer's own Zoom account can use the app.",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "mentions", "pattern": "only[^.]{0,60}(your|own|developer'?s)[^.]{0,20}account|members of (the|your)[^.]{0,30}account|beta app" }
+        },
+        {
+          "id": "allow-list",
+          "claim": "An OAuth allow list is required as well as the redirect URL.",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "mentions", "pattern": "allow ?list" }
+        },
+        {
+          "id": "role",
+          "claim": "The developer must be the account owner, an admin, or hold the \"Zoom for developers\" role.",
+          "source": "https://developers.zoom.us/docs/integrations/create/",
+          "check": { "kind": "mentions", "pattern": "zoom for developers|developer (role|permission)" }
+        }
+      ]
+    }
+  ]
+}

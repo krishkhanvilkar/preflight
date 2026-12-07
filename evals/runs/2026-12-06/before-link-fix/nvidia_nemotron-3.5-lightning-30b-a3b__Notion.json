@@ -1,0 +1,87 @@
+{
+  "app": "Notion",
+  "label": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "seconds": 84.431,
+  "answeredBy": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fallbacks": [],
+  "pages": 3,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "install-scope",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "notion.com"
+      ],
+      "summary": "Based on the three provided pages from Notion's developer site, the following answers address each question using only the stated content. Where information is absent, null or an explicit \"not stated\" result is given, and the associated question is added to the unknowns list.",
+      "difficulty": "Hard",
+      "difficultyReason": "Requires gathering OAuth app registration details from vendor docs that are not fully present.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [],
+      "scopes": [],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": null,
+        "takes": "unknown",
+        "evidence": "Inferred"
+      },
+      "blockers": [],
+      "unknowns": [
+        "Notion developer console URL not specified in provided pages.",
+        "Notion does not specify required account type, paid plan, admin role, or verified domain.",
+        "Notion does not describe ordered steps to create an OAuth app.",
+        "Notion's pages do not describe a redirect URI field name.",
+        "Notion's pages do not list OAuth scope names or map each to specific grants beyond general capability descriptions.",
+        "Notion does not describe review process, requirements, or timeline.",
+        "Notion's pages do not describe a limited pre-review mode with only the developer's account, test users, or a user cap.",
+        "Notion does not state time to first connection or time to production.",
+        "Notion's pages do not mention plan gates, partner programs, or sales contacts as blockers; fallback PAT path described but scope limitations apply."
+      ],
+      "coverage": {
+        "documented": 0,
+        "total": 2
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.notion.com/guides/connections-and-tokens/overview",
+      "https://developers.notion.com/reference/intro",
+      "https://developers.notion.com/guides/authorization/credential-security"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "researchedAt": "2026-12-06T20:53:35.490Z"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "app": "Strava",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 4.641,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 2,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://www.strava.com/settings/api",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Authorization Callback Domain",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "domain",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "limited-mode",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "subscription",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "athlete-cap",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "strava.com"
+      ],
+      "summary": "Register an application on Strava to obtain a client ID and client secret for OAuth 2.0 authentication.",
+      "difficulty": "Medium",
+      "difficultyReason": "Requires a Strava subscription and a multi-step manual process in the API settings dashboard.",
+      "developerConsoleUrl": "https://www.strava.com/settings/api",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "Strava account",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "item": "Strava subscription",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sign up or log in to Strava",
+          "detail": "Go to the Strava registration or login page and sign in to your account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Create an API application",
+          "detail": "Go to the API settings page and create an app.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Read public segments, public routes, public profile data, public posts, public events, club feeds, and leaderboards",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "read_all",
+          "purpose": "Read private routes, private segments, and private events for the user",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "profile:read_all",
+          "purpose": "Read all profile information even if the user has set their profile visibility to Followers or Only You",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "profile:write",
+          "purpose": "Update the user's weight and Functional Threshold Power (FTP), and access to star or unstar segments on their behalf",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:read",
+          "purpose": "Read the user's activity data for activities that are visible to Everyone and Followers, excluding privacy zone data",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:read_all",
+          "purpose": "The same access as activity:read, plus privacy zone data and access to read the user's activities with visibility set to Only You",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:write",
+          "purpose": "Access to create manual activities and uploads, and access to edit any activities that are visible to the app, based on activity read access level",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": "Once your app reaches 10 connected athletes and you are ready to scale further, please submit your app for review.",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "redirectUriField": {
+        "name": "Authorization Callback Domain",
+        "takes": "domain",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "blockers": [],
+      "unknowns": [],
+      "coverage": {
+        "documented": 13,
+        "total": 13
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.strava.com/docs/authentication/",
+      "https://developers.strava.com/docs/getting-started/"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T21:15:21.065Z"
+  }
+}

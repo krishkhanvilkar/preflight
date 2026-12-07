@@ -1,0 +1,266 @@
+{
+  "app": "Linear",
+  "label": "minimaxai/minimax-m3.1-flash",
+  "seconds": 49.914,
+  "answeredBy": "minimaxai/minimax-m3.1-flash",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://linear.app/settings/api/applications/new",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URLs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "right"
+    },
+    {
+      "id": "own-workspace",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "linear.app"
+      ],
+      "summary": "You register a Linear OAuth app from Linear's workspace settings, on the page at https://linear.app/settings/api/applications/new. Linear's docs describe the app creation form, the redirect URI field, scopes, token exchange, and app actor mode, but they do not describe a review process, a test-user limit, or time-to-connection estimates.",
+      "difficulty": "Medium",
+      "difficultyReason": "Creating the app is self-serve in Linear settings, but the docs recommend creating a dedicated workspace and say each admin user needs access. Installing with actor=app also requires workspace scope admin permissions.",
+      "developerConsoleUrl": "https://linear.app/settings/api/applications/new",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "A Linear account",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create a workspace for the OAuth app",
+          "detail": "Create a workspace dedicated to managing the OAuth2 application so that each admin user has access.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "title": "Open the OAuth app creation form",
+          "detail": "Open the Create OAuth app page in Linear settings. You can also pre-populate it with URL parameters or a JSON manifest.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Fill in the app configuration",
+          "detail": "Set the app name, developer name, client URI, redirect URIs, and optionally the icon, description, grant types, and webhook settings. The manifest lists developer.name, oauth.client_name, oauth.client_uri, and oauth.redirect_uris as required for a complete setup. The name must not contain 'Linear' or an http:// or https:// prefix.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Register the redirect URI",
+          "detail": "Add the redirect callback URL for your application: https://backend.composio.dev/api/v3/toolkits/auth/callback. The manifest format accepts absolute HTTP or HTTPS URLs, 1 to 32 unique values.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Choose the app distribution",
+          "detail": "Set distribution to private for the current workspace only, or public so it can be installed by other workspaces. The default is private.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Save the app and copy the client ID and secret",
+          "detail": "Linear provides a client ID and client secret when you create the OAuth2 Application. These go into your Composio custom auth config.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "title": "Send the user to the Linear authorize endpoint",
+          "detail": "Redirect the user to https://linear.app/oauth/authorize with response_type=code, your client_id, the same redirect_uri, a state value, and the requested scopes.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "title": "User approves the app in Linear",
+          "detail": "The user authorizes the requested scopes. The docs note that prompt=consent displays the consent screen every time. With actor=app, installation requires workspace scope admin permissions.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "title": "Handle the callback and exchange the code",
+          "detail": "Your callback receives the authorization code and the state value you sent. Verify that state matches, then POST the code, redirect_uri, client_id, client_secret, and grant_type=authorization_code to https://api.linear.app/oauth/token.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "title": "Store the tokens and refresh them",
+          "detail": "Store the access token and refresh token. The access token is valid for 24 hours by default, and each refresh token expires 30 days after issuance. Refresh before the access token expires.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "title": "Make API requests",
+          "detail": "Call the GraphQL endpoint https://api.linear.app/graphql with the Authorization: Bearer <ACCESS_TOKEN> header, or use the Linear TypeScript SDK with the access token.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/graphql"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Read access for the user's account. This scope is always present.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "write",
+          "purpose": "Write access for the user's account. The docs suggest a more targeted scope if your app only needs to create comments.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "issues:create",
+          "purpose": "Create and update issues, create their attachments, subscribe and unsubscribe from issues, and upload files and images.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "comments:create",
+          "purpose": "Create new issue comments and upload files and images. It does not allow editing comments.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "timeSchedule:write",
+          "purpose": "Create and modify time schedules.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "admin",
+          "purpose": "Access admin-level endpoints. User actor only. The docs say to request it only when needed, and note that integrations using actor=app cannot also request admin scope.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "oauth:create",
+          "purpose": "Create OAuth applications.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:read",
+          "purpose": "App actor only. Read customer data.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:write",
+          "purpose": "App actor only. Write customer data.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:read",
+          "purpose": "App actor only. Read initiatives.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:write",
+          "purpose": "App actor only. Write initiatives.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customView:read",
+          "purpose": "App actor only. Read workspace-wide shared views, not team, project, or initiative views.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:mentionable",
+          "purpose": "App actor only. Allows users to mention the app in issues, documents, and other editor surfaces.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:assignable",
+          "purpose": "App actor only. Allows users to delegate issues to the app by setting the app as a delegate, not the assignee.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": "The pages describe a distribution setting for the app: private keeps it available only in the current workspace, and public makes it installable by other workspaces. The pages do not describe any review, verification, security assessment, or marketplace approval step for public distribution, and they do not state how long any such step takes.",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/oauth-app-manifests"
+      },
+      "redirectUriField": {
+        "name": "Redirect URLs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/oauth-app-manifests"
+      },
+      "blockers": [
+        {
+          "blocker": "No OAuth app distribution to other workspaces without choosing public distribution.",
+          "fallback": "Keep the app private so it is available only in the current workspace. Linear's OAuth docs also list personal API keys as a supported authentication method, and the GraphQL docs say they are the easiest option for personal scripts. API keys are per-user credentials, not a multi-user OAuth scheme, so they do not support workspace-wide installation on their own."
+        }
+      ],
+      "unknowns": [
+        "Is there a review, verification, security assessment, or marketplace approval before a public app can be installed by other workspaces, and how long does it take?",
+        "Until then, who can connect? The pages describe private distribution as available only in the current workspace, but do not describe a test-user list, a user cap, or any other limited mode.",
+        "How long does it take to get a first working connection and to reach production? The pages give no durations.",
+        "Does a public OAuth app require a paid plan, a partner program, or a sales contact?",
+        "Does Linear require a verified domain for the redirect URI?",
+        "What is the exact label of the redirect URI field in the console form? The pages describe it as the 'redirect callback URLs' to configure and as oauth.redirect_uris in the manifest, but do not show the form's field label.",
+        "Do workspace administrators need to be involved in creating the OAuth app itself, or only in approving installation?"
+      ],
+      "coverage": {
+        "documented": 28,
+        "total": 28
+      }
+    },
+    "retrievedUrls": [
+      "https://linear.app/developers",
+      "https://linear.app/developers/oauth-2-0-authentication",
+      "https://linear.app/developers/oauth-actor-authorization",
+      "https://linear.app/developers/oauth-app-manifests",
+      "https://linear.app/developers/sdk",
+      "https://linear.app/developers/agents",
+      "https://linear.app/developers/graphql",
+      "https://linear.app/developers/file-storage-authentication"
+    ],
+    "model": "minimaxai/minimax-m3.1-flash",
+    "researchedAt": "2026-12-06T21:09:55.246Z"
+  }
+}

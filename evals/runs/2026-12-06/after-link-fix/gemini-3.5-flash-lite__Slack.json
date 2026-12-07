@@ -1,0 +1,138 @@
+{
+  "app": "Slack",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 6.865,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "distribution",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "Create a Slack app in the App Management console, configure your OAuth redirect URL and scopes, and use the client ID and client secret to authenticate via OAuth 2.0.",
+      "difficulty": "Easy",
+      "difficultyReason": "Creating a Slack app is self-serve in the browser and takes just a few steps.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Create the app",
+          "detail": "Navigate to the app settings page and create a new app from scratch or using a manifest.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Configure Redirect URL and Scopes",
+          "detail": "Configure your Redirect URL under OAuth & Permissions and specify the required scopes for your bot or user tokens.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "incoming-webhook",
+          "purpose": "Allows posting messages to an incoming webhook.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Grants permissions related to slash commands.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Allows reading search results on behalf of the user.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "authorizations:read",
+          "purpose": "Grants permission to list authorizations associated with the Events API.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/authorizations.read/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [],
+      "unknowns": [
+        "Is there a review, verification, security assessment or marketplace approval required before users outside the developer's own account or workspace can connect?",
+        "Until then, who can connect?",
+        "How long to a first working connection and how long to production?",
+        "What specific account type, paid plan, admin role, or verified domain are needed first?"
+      ],
+      "coverage": {
+        "documented": 7,
+        "total": 8
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/",
+      "https://docs.slack.dev/reference/scopes/managed_apps.install/"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T21:07:26.104Z"
+  }
+}

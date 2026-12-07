@@ -1,0 +1,223 @@
+{
+  "app": "Zoom",
+  "label": "minimaxai/minimax-m3.1-flash",
+  "seconds": 68.695,
+  "answeredBy": "minimaxai/minimax-m3.1-flash",
+  "fallbacks": [],
+  "pages": 6,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "OAuth Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "allow-list",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "role",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "zoom.us"
+      ],
+      "summary": "You register a user-managed OAuth app on the Zoom App Marketplace. The pages cover creating the app, choosing an audience, and the Marketplace review process for public apps. They do not give the exact console build-page URL, a complete step-by-step list of the app-creation screens, a list of typical scopes with descriptions, or any time estimates.",
+      "difficulty": "Medium",
+      "difficultyReason": "Creating the app itself is self-serve, but the pages require a read of a 'Before you start' prerequisite, and you must decide between audiences and distribution paths. Public distribution adds Marketplace review, a security audit, security testing, and ongoing support obligations. The Server-to-Server app type additionally requires a Zoom account administrator to enable roles and permissions.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "A Zoom account",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "item": "For the Server-to-Server OAuth app type, a Zoom account administrator must enable the View and Edit permissions for Server-to-Server OAuth apps, plus the permissions needed to add specific scopes.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/internal-apps/"
+        },
+        {
+          "item": "You must read Zoom's 'Before you start' documentation before creating an OAuth app or an internal app.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Choose the app type and authorization approach",
+          "detail": "Zoom offers four OAuth use cases: account authorization (Server-to-Server), user authorization, device authorization, and client authorization. A user-managed OAuth app is what you use to act on behalf of an authorized Zoom user.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "title": "Create an OAuth app on the Zoom App Marketplace",
+          "detail": "Zoom tells you to create the OAuth app on the Zoom App Marketplace, then follow the OAuth 2.0 authorization documentation to get an access token and make API requests.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/"
+        },
+        {
+          "title": "Choose the intended audience",
+          "detail": "Pick an audience: external Zoom users who discover the app in the Marketplace, or users within your own Zoom account for internal use. The review process differs between internal and external audiences.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/distribute/"
+        },
+        {
+          "title": "Register the redirect URI",
+          "detail": "Register your callback URL as the OAuth Redirect URL on the app. The token exchange request must send the same redirect_uri value you registered.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "title": "Add the scopes and webhook settings your integration needs",
+          "detail": "If you change scopes or webhook settings after a user has already authorized, Zoom prompts that user to authorize the app again.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "title": "Choose a distribution path for testing",
+          "detail": "For local testing, go to the Local Test page and choose Add App Now, or construct the authorization URL yourself with your client_id and redirect_uri. For non-public distribution you can use unlisted apps, beta apps shared by an authorization URL, or private apps for users within your Zoom account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "title": "Run the authorization request and exchange the code for a token",
+          "detail": "Send the user to https://zoom.us/oauth/authorize?response_type=code&client_id=ZOOM_CLIENT_ID&redirect_uri=REDIRECT_URI, optionally with a state parameter. Zoom signs the user in, prompts them to grant permissions, and redirects back to your redirect_uri with an authorization code. Your server then POSTs that code with grant_type=authorization_code and the same redirect_uri to https://zoom.us/oauth/token using a Basic Authorization header containing your client ID and client secret, and receives an access token, refresh token, and scope.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "title": "Handle token expiry",
+          "detail": "Access tokens expire after one hour. Your app should follow the refresh flow to get a new one.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "title": "Prepare for Marketplace review if you plan to publish publicly",
+          "detail": "All public apps undergo the App Submission Review process. Phase one covers metadata, usability, and compliance by the Marketplace Operations team. Phase two covers a Security Audit and a focused security test on Zoom scopes by the Marketplace Security team. You must also provide ongoing user support, including a Terms of Use, Privacy Policy, Self-Serve Documentation, and Support URL.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/distribute/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "user:read:user:admin",
+          "purpose": "Appears in the Server-to-Server example response as the scope granted for a Server-to-Server account authorization token. The pages do not describe what it grants in detail.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "name": "user:read:user",
+          "purpose": "Appears in the user authorization example response as the scope granted for a user authorization token. The pages do not describe what it grants in detail.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "name": "user:read:token",
+          "purpose": "Appears in the device authorization example response as an additional granted scope. The pages do not describe what it grants in detail.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        },
+        {
+          "name": "imchat:bot",
+          "purpose": "Appears in the client authorization example response as the scope for a Chatbot token, which is used to send, edit, and delete Chatbot messages.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": "App Submission Review process",
+        "detail": "All public apps must undergo the App Submission Review process, which covers app security, functionality, and information. Phase one is a review of metadata, usability, and compliance by the Marketplace Operations team, who work directly with you to meet requirements. Phase two is a Security Audit plus a focused security test on Zoom scopes by the Marketplace Security team, to protect customer data and check app security and resilience. Apps for users within your own Zoom account are for internal use and do not require the standard Marketplace review. External Zoom users can discover and install your app after it passes Zoom's review process, and you can still limit installation to specific users, domains, or organizations. All developers must provide ongoing individual support to users for published apps, including a Terms of Use, Privacy Policy, Self-Serve Documentation, and Support URL under the Zoom Marketplace Developer Agreement.",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/distribute/"
+      },
+      "redirectUriField": {
+        "name": "OAuth Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/integrations/oauth/"
+      },
+      "blockers": [
+        {
+          "blocker": "Public Marketplace distribution requires passing Zoom's App Submission Review, which includes a Security Audit and a focused security test on Zoom scopes.",
+          "fallback": "Do not publish. Use private apps for distribution to users within your Zoom account, unlisted apps to limit access, or beta apps for testing shared by an authorization URL. Internal apps do not require the standard Marketplace review. You can also limit installation to specific users, domains, or organizations."
+        },
+        {
+          "blocker": "The Server-to-Server OAuth app type requires a Zoom account administrator to enable the View and Edit permissions for Server-to-Server OAuth apps and to assign the permissions needed to add specific scopes. The administrator must go to User Management > Roles > Role Settings > Advanced features and select View and Edit for the Server-to-Server OAuth app.",
+          "fallback": "Use the user-managed OAuth app type instead, where a user authorizes the app directly."
+        },
+        {
+          "blocker": "For a browser-only app with no backend server, you cannot use a client secret, since a browser call exposes it and fails with a CORS error.",
+          "fallback": "Use PKCE with a public client ID and no client secret."
+        },
+        {
+          "blocker": "Published apps require ongoing developer-provided user support, including a Terms of Use, Privacy Policy, Self-Serve Documentation, and Support URL as part of the Zoom Marketplace Developer Agreement.",
+          "fallback": "Keep the app private, unlisted, beta, or internal instead of publishing it."
+        }
+      ],
+      "unknowns": [
+        "What is the exact developer console URL for building a Zoom OAuth app?",
+        "Does creating a user-managed OAuth app require a paid Zoom plan, a verified domain, or a specific account type?",
+        "What are the ordered console steps and screen names for creating an OAuth app and adding scopes?",
+        "Which scopes does a typical Zoom integration need, and what does each one grant?",
+        "How long does Marketplace review, the Security Audit, and the scope security test take?",
+        "How long does it take to get a first working connection and to reach production?",
+        "Does Zoom set a user cap or test-user limit for new apps, and is there a documented limit before review?",
+        "Does Zoom offer an API key scheme as an alternative to OAuth?"
+      ],
+      "coverage": {
+        "documented": 18,
+        "total": 18
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.zoom.us/",
+      "https://developers.zoom.us/docs/integrations/",
+      "https://developers.zoom.us/docs/distribute/",
+      "https://developers.zoom.us/docs/zoom-apps/",
+      "https://developers.zoom.us/docs/internal-apps/",
+      "https://developers.zoom.us/docs/integrations/oauth/"
+    ],
+    "model": "minimaxai/minimax-m3.1-flash",
+    "researchedAt": "2026-12-06T20:55:25.124Z"
+  }
+}

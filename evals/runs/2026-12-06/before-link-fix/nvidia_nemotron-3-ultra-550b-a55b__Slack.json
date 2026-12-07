@@ -1,0 +1,240 @@
+{
+  "app": "Slack",
+  "label": "nvidia/nemotron-3-ultra-550b-a55b",
+  "seconds": 72.132,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "distribution",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "Slack apps use a v2 OAuth 2.0 flow. Developers create an app in the Slack App Management console, configure scopes and redirect URLs, then use the client ID and secret with the OAuth authorize and token endpoints. The pages describe the OAuth flow, scope types (bot vs user), redirect URL configuration, and token types, but do not provide the app creation URL, prerequisites, step-by-step creation instructions, review process, limited-mode details, time estimates, or plan gates.",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve OAuth app creation and configuration; no review or paid plan mentioned in the provided pages.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Create a Slack app",
+          "detail": "Register a new app to obtain a client ID and client secret. The pages refer to an \"App Management page\" but do not show the URL or the exact creation steps.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/"
+        },
+        {
+          "title": "Configure OAuth redirect URL(s)",
+          "detail": "In the app settings under OAuth & Permissions, add one or more Redirect URLs (must use HTTPS, no anchor). The redirect_uri used in the authorize request must match or be a subdirectory of a configured Redirect URL.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Select scopes",
+          "detail": "Choose bot scopes (for bot token) and/or user scopes (for user token) in the app settings or manifest. Scopes determine what the app can do after installation.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Implement the OAuth flow",
+          "detail": "Redirect users to https://slack.com/oauth/v2/authorize with client_id, scope/user_scope, and optional redirect_uri. Handle the callback, then exchange the code at oauth.v2.access with client_id, client_secret, code, and redirect_uri.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "incoming-webhook",
+          "purpose": "Allows workspaces to install an incoming webhook that can post from your app to a single Slack channel.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Allows workspaces to install slash commands bundled in your Slack app.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "bot",
+          "purpose": "Grants your bot user access to a subset of Web API methods, the RTM API, and certain event types in the Events API.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "channels:history",
+          "purpose": "Access message history in public channels (via conversations.history, conversations.replies).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "chat:write",
+          "purpose": "Send messages as the app or bot (chat.postMessage, chat.update, chat.delete, etc.).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "channels:read",
+          "purpose": "List and read public channel information (conversations.list, conversations.info).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "groups:history",
+          "purpose": "Access message history in private channels (via conversations.history, conversations.replies).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "groups:read",
+          "purpose": "List and read private channel information.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "im:history",
+          "purpose": "Access message history in direct messages.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "im:read",
+          "purpose": "List and read direct messages.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "mpim:history",
+          "purpose": "Access message history in multi-person direct messages.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "mpim:read",
+          "purpose": "List and read multi-person direct messages.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "users:read",
+          "purpose": "Read user information (users.info, users.list, users.getPresence, bots.info).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Search messages and files (search.all, search.messages, search.files).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "reactions:read",
+          "purpose": "Read reactions (reactions.get, reactions.list).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "reactions:write",
+          "purpose": "Add and remove reactions (reactions.add, reactions.remove).",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "files:read",
+          "purpose": "Read file information and list files.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        },
+        {
+          "name": "files:write",
+          "purpose": "Upload, delete, and manage files.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [],
+      "unknowns": [
+        "What is the exact URL of the Slack developer console / App Management page where apps are created?",
+        "What prerequisites (account type, paid plan, admin role, verified domain) are required before creating an app?",
+        "What are the exact step-by-step instructions for creating a new app in the console?",
+        "Is there an app review, verification, security assessment, or marketplace approval process before external workspaces can install the app? If so, what is it called, what does it involve, and how long does it take?",
+        "What limited mode (if any) applies to new apps before review (e.g., only the developer's workspace, test users, user cap)?",
+        "How long does it typically take to get a first working OAuth connection and to reach production readiness?",
+        "Are there any plan gates, partner program requirements, or sales contacts that would block a developer from creating or distributing an app?",
+        "Is there an alternative authentication method (e.g., API key, legacy token generator) for internal tools?"
+      ],
+      "coverage": {
+        "documented": 23,
+        "total": 24
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/legacy/legacy-authentication/",
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/reference/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/legacy/legacy-authentication/legacy-oauth-scopes/",
+      "https://docs.slack.dev/authentication/tokens/"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-06T20:54:36.939Z"
+  }
+}

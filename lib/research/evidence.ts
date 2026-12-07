@@ -48,7 +48,7 @@ const onDomain = (host: string, domain: string) => host === domain || host.endsW
  * Documented: the page was retrieved and is on one of the vendor's own domains.
  * Inferred: anything else. A source the agent never retrieved is dropped.
  */
-export function labelEvidence(guide: ResearchedGuide, retrievedUrls: string[]): LabeledGuide {
+export function labelEvidence(guide: ResearchedGuide, retrievedUrls: string[], linkedFromDocs: string[] = []): LabeledGuide {
   const retrieved = new Set(retrievedUrls.map(normalizeUrl).filter((u): u is string => u !== null));
   const retrievedHosts = [...retrieved].map(hostOf);
   // The model names the vendor's domains, so a domain only counts if the agent actually read a
@@ -70,11 +70,14 @@ export function labelEvidence(guide: ResearchedGuide, retrievedUrls: string[]): 
     return { ...rest, evidence: "Documented", source: sourceUrl } as Labeled<T>;
   };
 
+  // A console often lives on another domain than the docs (Slack: slack.dev and api.slack.com).
+  // It still counts when the docs that were read link to that exact address.
+  const linked = new Set(linkedFromDocs.map(normalizeUrl).filter((u): u is string => u !== null));
   const consoleUrl = guide.developerConsoleUrl && normalizeUrl(guide.developerConsoleUrl);
   return {
     ...guide,
     officialDomains,
-    developerConsoleUrl: consoleUrl && isOfficial(consoleUrl) ? guide.developerConsoleUrl : null,
+    developerConsoleUrl: consoleUrl && (isOfficial(consoleUrl) || linked.has(consoleUrl)) ? guide.developerConsoleUrl : null,
     prerequisites: guide.prerequisites.map(label),
     steps: guide.steps.map(label),
     scopes: guide.scopes.map(label),

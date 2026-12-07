@@ -1,0 +1,200 @@
+{
+  "app": "Zoom",
+  "label": "nvidia/nemotron-3-ultra-550b-a55b",
+  "seconds": 87.079,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "pages": 4,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://marketplace.zoom.us/",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "OAuth redirect URL (and OAuth allow lists)",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "allow-list",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "role",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "zoom.us"
+      ],
+      "summary": "You create a General (User OAuth) app in the Zoom App Marketplace. You need a Zoom account and either be an account owner/admin or have the \"Zoom for developers\" role assigned by an admin. The app requires a Security Review for each requested scope, and beta apps can only be used by members of the developer's own Zoom account until published.",
+      "difficulty": "Medium",
+      "difficultyReason": "Requires admin-level permissions or a specific developer role assigned by an admin; each scope triggers a Security Review that may reject scopes deemed unnecessary; beta distribution is limited to the developer's account.",
+      "developerConsoleUrl": "https://marketplace.zoom.us/",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "Scope-level Security Review and, for wider distribution, Marketplace publication review.",
+      "prerequisites": [
+        {
+          "item": "Zoom account",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "item": "Account owner, account admin, or \"Zoom for developers\" role (assigned by admin via User Management > Roles > Role Settings > Advanced Features)",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "item": "Permissions to view and edit server-to-server OAuth apps (for S2S apps)",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/internal-apps/create/"
+        },
+        {
+          "item": "Permissions for the scopes you will add to the app",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/internal-apps/create/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Sign in to Zoom App Marketplace",
+          "detail": "Go to https://marketplace.zoom.us/ and sign in with your developer account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Open Created Apps page",
+          "detail": "Select the Developers link in the lower left corner to open the Created Apps page. Verify you have correct permissions if the page doesn't appear.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Create a new General app",
+          "detail": "On the Created Apps page, click the plus sign in the blue circle next to Developer, select Build an app, choose General app, and click Create.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Configure Basic Information",
+          "detail": "Set the app name, choose management type (Admin-managed or User-managed), and note the auto-generated development client ID and client secret (production credentials are separate).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Set OAuth redirect URL and allow list",
+          "detail": "In the OAuth Information section, enter the development redirect URL (required) in the \"OAuth redirect URL\" field. Add the full callback URL (e.g., https://backend.composio.dev/api/v3/toolkits/auth/callback) to the required \"OAuth allow lists\". Optionally enable Strict Mode URL and Subdomain check.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Select Zoom products and features (optional)",
+          "detail": "On the Features page, choose Event Subscriptions, Surface (in-client placement), Embed (SDKs), or Connect (connector APIs) as needed for your integration.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Add OAuth scopes",
+          "detail": "On the Scopes page, click Add Scopes, select the Zoom product and desired granular scopes (format: service:action:data_claim:access). For each scope, enter a Scope Description explaining why your app needs it. This submits a request to the Zoom Security Review team.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        },
+        {
+          "title": "Test the app locally",
+          "detail": "On the Local Test page, click Add App Now and Allow to install the app in your own Zoom account. Use the Authorization URL (Generate > Copy) to share with other users in the same Zoom account for beta testing.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "Granular scopes (e.g., meeting:read:participants, phone:read:participant)",
+          "purpose": "Grant least-privilege access to specific resources and actions (read, write, update, delete) at user (null), admin, or master level. Exact scopes depend on the integration's features.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/internal-apps/oauth-scopes-overview/"
+        },
+        {
+          "name": "Classic scopes (legacy)",
+          "purpose": "User-level, admin-level, or Master-level scopes for older apps. New apps use granular scopes.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/internal-apps/oauth-scopes-overview/"
+        }
+      ],
+      "review": {
+        "required": "yes",
+        "name": "Zoom Security Review (per scope) and Marketplace Publication Review",
+        "detail": "Each scope addition is a request to the Zoom Security Review team; they may reject scopes not justified by the app's functionality. Beta apps cannot be published to the Marketplace and are limited to the developer's account members. Full publication requires Marketplace review.",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+      },
+      "redirectUriField": {
+        "name": "OAuth redirect URL (and OAuth allow lists)",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+      },
+      "blockers": [
+        {
+          "blocker": "Must be account owner, admin, or have \"Zoom for developers\" role assigned by an admin.",
+          "fallback": "Ask your Zoom account admin to assign the role via User Management > Roles > Role Settings > Advanced Features > View and Edit for Zoom for developers."
+        },
+        {
+          "blocker": "Each requested scope undergoes Security Review and may be rejected if deemed unnecessary.",
+          "fallback": "Provide a clear Scope Description for each scope; request only the minimal scopes required."
+        },
+        {
+          "blocker": "Beta apps can only be used by members of the developer's Zoom account.",
+          "fallback": "Complete Security Review and publish to the Zoom App Marketplace to allow external users to connect."
+        }
+      ],
+      "unknowns": [
+        "What specific granular scopes a typical Composio integration needs (depends on features).",
+        "How long the Zoom Security Review takes per scope.",
+        "How long the Marketplace publication review takes.",
+        "Whether a paid Zoom plan is required for any app type or scope level.",
+        "If there is an alternative API key / JWT scheme that bypasses OAuth app registration."
+      ],
+      "coverage": {
+        "documented": 16,
+        "total": 16
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.zoom.us/docs/internal-apps/create/",
+      "https://developers.zoom.us/docs/internal-apps/oauth-scopes-overview/",
+      "https://developers.zoom.us/docs/internal-apps/s2s-oauth/",
+      "https://developers.zoom.us/docs/build-flow/quick-start-guide/"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-06T21:11:55.042Z"
+  }
+}

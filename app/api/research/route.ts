@@ -1,18 +1,21 @@
 import { getToolkit } from "@/lib/catalog/load.ts";
 import { createRateLimiter } from "@/lib/rate-limit.ts";
-import { LlmError, llmConfigFromEnv } from "@/lib/research/llm.ts";
+import { LlmError, createModelCooldown, llmChainFromEnv } from "@/lib/research/llm.ts";
 import { ResearchError, runResearch, type ResearchResult } from "@/lib/research/pipeline.ts";
 import type { ResearchSubject } from "@/lib/research/prompts.ts";
 import { createResultCache, parseResearchRequest, sseFrame, subjectKey } from "@/lib/research/request.ts";
 import { sharePath } from "@/lib/research/share.ts";
 
-/** Two model calls and two rounds of page fetches: usually well under a minute. */
-export const maxDuration = 90;
+/**
+ * A fast draft arrives in about 15 s (plan, two rounds of page fetches, write); the deeper second
+ * pass takes another 40 to 110 s. Vercel's Hobby plan allows functions up to 300 s.
+ */
+export const maxDuration = 180;
 
-const TIME_LIMIT_MS = 80_000;
+const TIME_LIMIT_MS = 170_000;
 const RUNS_PER_HOUR = 3;
 const RUNS_PER_HOUR_ALL_USERS = 20;
-/** Each run is two model calls. The default keeps a free-tier key well inside its daily quota. */
+/** Each run is two or three model calls: plan and draft on Flash Lite, then the deeper rewrite. The default keeps free-tier keys well inside their daily quotas. */
 const DEFAULT_RUNS_PER_DAY = 50;
 const MAX_IN_FLIGHT = 3;
 const DAY_MS = 86_400_000;
@@ -23,6 +26,9 @@ const hourly = createRateLimiter({ limit: RUNS_PER_HOUR_ALL_USERS, windowMs: HOU
 const daily = createRateLimiter({ limit: Number(process.env.RESEARCH_RUNS_PER_DAY) || DEFAULT_RUNS_PER_DAY, windowMs: DAY_MS });
 let inFlight = 0;
 const cache = createResultCache<ResearchResult>({ ttlMs: DAY_MS, maxEntries: 200 });
+/** A model that was overloaded, out of quota or too slow is skipped by the next runs for this long. */
+const MODEL_COOLDOWN_MS = 10 * 60_000;
+const cooldown = createModelCooldown(MODEL_COOLDOWN_MS);
 
 /** On Vercel the platform sets these headers; elsewhere they can be forged, so everyone shares one bucket. */
 const clientKey = (request: Request) =>
@@ -47,7 +53,9 @@ function failureMessage(error: unknown): string {
 
 /**
  * POST /api/research  { slug } | { name }  →  text/event-stream
- * Events: plan { domains }, fetch { url, ok }, writing { pages }, done { result, share }, error { message }.
+ * Events: plan { domains }, fetch { url, ok }, writing { pages }, fallback { from, to, reason },
+ * draft { result, share } and deepening { model } when a fast draft is being rewritten,
+ * done { result, share }, error { message }.
  * Refusals before streaming come back as JSON with a reason the page can act on.
  */
 export async function POST(request: Request) {
@@ -68,8 +76,8 @@ export async function POST(request: Request) {
     });
   }
 
-  const config = llmConfigFromEnv();
-  if (!config) {
+  const models = llmChainFromEnv();
+  if (models.length === 0) {
     return refuse(503, "not_configured", "Live research isn't switched on for this deployment.");
   }
   if (inFlight >= MAX_IN_FLIGHT) {
@@ -97,7 +105,18 @@ export async function POST(request: Request) {
   return stream(
     async (send) => {
       try {
-        const result = await runResearch({ config, subject, signal, onEvent: (e) => send(e.type, e) });
+        const result = await runResearch({
+          models,
+          cooldown,
+          subject,
+          signal,
+          onEvent: (e) => {
+            if (e.type === "fallback") console.warn("research fallback", key, e);
+            if (e.type === "draft") send("draft", finished(subject, e.result));
+            else send(e.type, e);
+          },
+        });
+        if (result.secondPass?.failure) console.warn("research second pass failed", key, result.secondPass.failure);
         cache.set(key, result);
         send("done", finished(subject, result));
       } catch (error) {

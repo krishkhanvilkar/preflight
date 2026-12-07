@@ -32,6 +32,23 @@ describe("fetchDoc", () => {
     expect(page?.text).not.toContain("Pricing");
   });
 
+  test("tries once more when a docs host stumbles, but not when the page isn't there", async () => {
+    let tries = 0;
+    const { impl, calls } = fakeFetch({
+      "https://docs.acme.com/oauth": () => {
+        tries += 1;
+        if (tries === 1) throw new TypeError("fetch failed");
+        return ok(html(`<p>${prose}</p>`));
+      },
+      "https://docs.acme.com/busy": () => new Response("busy", { status: 503, headers: { "content-type": "text/html" } }),
+    });
+    expect((await fetchDoc("https://docs.acme.com/oauth", { fetch: impl, lookup: publicDns, retryDelayMs: 0 }))?.url).toBe("https://docs.acme.com/oauth");
+    expect(await fetchDoc("https://docs.acme.com/busy", { fetch: impl, lookup: publicDns, retryDelayMs: 0 })).toBeNull();
+    expect(await fetchDoc("https://docs.acme.com/gone", { fetch: impl, lookup: publicDns, retryDelayMs: 0 })).toBeNull();
+    expect(calls.filter((u) => u.endsWith("/busy"))).toHaveLength(2);
+    expect(calls.filter((u) => u.endsWith("/gone"))).toHaveLength(1);
+  });
+
   test("follows redirects and checks every hop", async () => {
     const { impl, calls } = fakeFetch({
       "https://acme.com/docs": () => redirect("/docs/oauth"),
@@ -83,10 +100,74 @@ describe("htmlToPage", () => {
     );
     expect(page.links).toEqual([{ url: "https://acme.com/docs/oauth/apps", text: "Create an OAuth app" }]);
   });
+
+  test("keeps the address of a link to another host in the text, since that is usually the console", () => {
+    const page = htmlToPage(
+      html(
+        `<main><p>Find your client ID on the <a href="https://api.slack.com/apps">App Management</a> page.</p>` +
+          `<p>See <a href="/docs/scopes">scopes</a> and <a href="https://www.strava.com/settings/api">https://www.strava.com/settings/api</a>.</p></main>`,
+      ),
+      "https://docs.slack.dev/authentication",
+    );
+    expect(page.text).toContain("App Management (https://api.slack.com/apps) page");
+    expect(page.text).toContain("See scopes and https://www.strava.com/settings/api.");
+  });
 });
 
 describe("pickLinks", () => {
   const page = (links: DocPage["links"]): DocPage => ({ url: "https://acme.com/docs", title: "", text: "", links });
+
+  test("counts a docs path as the second signal, so a guide named by one OAuth word still gets read", () => {
+    const picked = pickLinks(
+      [
+        page([
+          { url: "https://developers.acme.com/guides/mcp/enterprise-managed-authorization", text: "Enterprise-managed authorization" },
+          { url: "https://developers.acme.com/docs/tokens", text: "Tokens" },
+          { url: "https://acme.com/security", text: "Security" },
+          { url: "https://acme.com/token-sale", text: "Token sale" },
+        ]),
+      ],
+      ["acme.com"],
+      new Set(),
+      5,
+    );
+    expect(picked).toEqual(["https://developers.acme.com/docs/tokens", "https://developers.acme.com/guides/mcp/enterprise-managed-authorization"]);
+  });
+
+  test("counts a developer docs host as the second signal, so Deel's link titled only 'OAuth 2.0' gets read", () => {
+    const picked = pickLinks(
+      [
+        page([
+          { url: "https://developer.acme.com/api/oauth", text: "OAuth 2.0" },
+          { url: "https://developer.acme.com/api/quickstart", text: "Guides" },
+          { url: "https://acme.com/api/oauth", text: "OAuth 2.0" },
+          { url: "https://developer.acme.com/api/payroll", text: "Payroll" },
+        ]),
+      ],
+      ["acme.com"],
+      new Set(),
+      5,
+    );
+    expect([...picked].sort()).toEqual(["https://developer.acme.com/api/oauth", "https://developer.acme.com/api/quickstart"]);
+  });
+
+  test("skips deprecated docs and prefers the current page to its beta copy, so the budget isn't spent twice", () => {
+    const picked = pickLinks(
+      [
+        page([
+          { url: "https://developer.acme.com/api/quickstart", text: "Quickstart" },
+          { url: "https://developer.acme.com/api/beta/quickstart", text: "Quickstart" },
+          { url: "https://developer.acme.com/api/deprecated/quickstart", text: "Quickstart" },
+          { url: "https://developer.acme.com/legacy/oauth", text: "OAuth" },
+          { url: "https://developer.acme.com/api/beta/oauth-apps", text: "OAuth apps" },
+        ]),
+      ],
+      ["acme.com"],
+      new Set(),
+      5,
+    );
+    expect([...picked].sort()).toEqual(["https://developer.acme.com/api/beta/oauth-apps", "https://developer.acme.com/api/quickstart"]);
+  });
 
   test("ranks OAuth pages on the vendor's domains and skips the rest", () => {
     const picked = pickLinks(

@@ -1,0 +1,228 @@
+{
+  "app": "Slack",
+  "label": "nvidia/nemotron-3-ultra-550b-a55b",
+  "seconds": 59.461,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "distribution",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "Create a Slack app at https://api.slack.com/apps, configure OAuth scopes and a Redirect URL under OAuth & Permissions, then use the client ID and secret in Composio. No paid plan, admin role, or verified domain is required to create the app. The app can be installed in your development workspace immediately; distribution to other workspaces is possible without a documented review gate. First connection can be working in minutes.",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve in the browser; no paid plan, admin approval, or review required to create and test the app.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": "minutes",
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Open the Slack app management console",
+          "detail": "Go to https://api.slack.com/apps and sign in with your Slack account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Create a new app",
+          "detail": "Click “Create New App”. Choose “Pick features” (or “From scratch”), then click Continue.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Name the app and pick a development workspace",
+          "detail": "Enter an App Name and select the workspace where you’ll build and test. This workspace can be any you belong to; you can still distribute to other workspaces later.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Configure OAuth scopes",
+          "detail": "In the app settings, go to OAuth & Permissions. Add the bot scopes and/or user scopes your integration needs (e.g., channels:history, chat:write, app_mentions:read).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Register the redirect URI",
+          "detail": "Still under OAuth & Permissions, add a Redirect URL. The value must be an HTTPS URL (e.g., https://backend.composio.dev/api/v3/toolkits/auth/callback).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Save and copy credentials",
+          "detail": "Save the OAuth & Permissions page. On the Basic Information page, copy the Client ID and Client Secret for use in Composio.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Install the app in your development workspace",
+          "detail": "Use the Install App button (or the OAuth authorize URL) to install the app to the workspace you selected. This yields a bot token (xoxb-) and/or user token (xoxp-).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "channels:history",
+          "purpose": "Read messages in public channels",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "chat:write",
+          "purpose": "Send messages as the app",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "app_mentions:read",
+          "purpose": "Receive @mentions of the app",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "users:read",
+          "purpose": "Read user profile information",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "reactions:read",
+          "purpose": "Read reactions on messages",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "reactions:write",
+          "purpose": "Add/remove reactions",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "im:history",
+          "purpose": "Read direct messages",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "im:read",
+          "purpose": "List direct message conversations",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "im:write",
+          "purpose": "Start direct messages",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "groups:history",
+          "purpose": "Read messages in private channels",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Register slash commands",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "incoming-webhook",
+          "purpose": "Post messages via incoming webhooks",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Search messages and files (user scope)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [],
+      "unknowns": [
+        "Does Slack require a review, verification, or marketplace approval before an app can be installed by users outside the developer’s own workspace?",
+        "What is the full list of available OAuth scopes and the exact API methods each unlocks?",
+        "Are there any plan gates (e.g., paid plan required) or partner-program requirements for creating or distributing a Slack app?",
+        "Is there a limited mode (test users, user cap, or developer-only install) before a formal review?",
+        "What is the typical timeline for any review or approval process if one exists?"
+      ],
+      "coverage": {
+        "documented": 21,
+        "total": 22
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/",
+      "https://docs.slack.dev/reference/scopes/managed_apps.install/"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-06T21:10:27.963Z"
+  }
+}

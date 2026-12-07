@@ -50,6 +50,11 @@ export default function Home() {
           and what do you do next. See the <Link href="/supply" className="underline">supply numbers</Link> or the{" "}
           <Link href="/library" className="underline">100 apps with no steps yet</Link>.
         </p>
+        <p>
+          For an app with no steps, an agent reads the vendor&apos;s own docs and writes them, live: a fast draft in seconds,
+          then a second model checks it. Every line says how it&apos;s known, and the{" "}
+          <Link href="/evals" className="underline">evals</Link> show how often the guides get the hard facts right.
+        </p>
       </section>
     </div>
   );

@@ -1,0 +1,170 @@
+{
+  "app": "Slack",
+  "label": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "seconds": 120.819,
+  "answeredBy": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "distribution",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "Slack developer docs pages fetched from slack.com domain.",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve via Slack CLI; web console steps are manual but straightforward.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "unknown",
+      "prerequisites": [
+        {
+          "item": "Slack workspace",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Install the Slack CLI",
+          "detail": "curl -fsSL https://downloads.slack-edge.com/slack-cli/install.sh | bash",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        },
+        {
+          "title": "Log in to your workspace",
+          "detail": "slack login",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        },
+        {
+          "title": "Create a new Slack app project",
+          "detail": "slack create first-slack-app",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "incoming-webhook",
+          "purpose": "Sends messages to a channel (referenced in OAuth flow examples)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Supports slash commands (referenced in OAuth flow examples)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "channels:history",
+          "purpose": "Reads channel history (listed in sample manifest)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        },
+        {
+          "name": "chat:write",
+          "purpose": "Writes messages (listed in sample manifest)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        },
+        {
+          "name": "app_mentions:read",
+          "purpose": "Reads @mentions (listed in sample manifest)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        },
+        {
+          "name": "assistant:write",
+          "purpose": "Assistant features (listed in sample manifest)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": "none described",
+        "detail": "The pages do not describe any review process, verification, security assessment, or marketplace approval.",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [
+        {
+          "blocker": "Some AI features need a paid plan",
+          "fallback": "free Developer Program sandbox has them"
+        }
+      ],
+      "unknowns": [
+        "Exact developer console URL (pages reference 'App Management page' but do not give the URL)",
+        "Limited mode details for new apps (pages mention Developer Program sandbox but do not describe who can connect in limited mode)",
+        "Review/verification process details (pages do not mention any)",
+        "Time-to-first-connection and time-to-production durations (pages do not indicate any)",
+        "Whether a paid plan or admin role is required upfront (pages only mention developer sandbox as recommendation if no workspace exists)"
+      ],
+      "coverage": {
+        "documented": 12,
+        "total": 12
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/quickstart/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/",
+      "https://docs.slack.dev/reference/scopes/managed_apps.install/"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "researchedAt": "2026-12-06T20:55:36.309Z"
+  }
+}

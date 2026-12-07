@@ -1,37 +1,62 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ResearchEvent, ResearchResult } from "@/lib/research/pipeline.ts";
 import { researchedGuideAsMarkdown } from "@/lib/research/markdown.ts";
+import { failureWhy, modelName } from "@/lib/research/model-names.ts";
 import { parseSseFrames } from "@/lib/research/request.ts";
 import { CopyButton } from "./copy-button.tsx";
 import { ResearchedGuide } from "./researched-guide.tsx";
 
 type Subject = { slug: string } | { name: string };
+type Finished = { result: ResearchResult; share: string | null };
+/** Seconds from pressing the button to the draft, and to the finished guide. */
+type Timing = { draft?: number; done?: number };
 
 type State =
   | { status: "idle" }
   | { status: "running"; log: ResearchEvent[] }
-  | { status: "done"; result: ResearchResult; share: string | null }
+  | { status: "drafted"; draft: Finished; deepModel: string; since: number; timing: Timing }
+  | { status: "done"; final: Finished; timing: Timing; note?: string }
   | { status: "failed"; message: string; log: ResearchEvent[] };
 
 const hostAndPath = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-function describe(e: ResearchEvent): string {
-  if (e.type === "plan") return `Reading the developer docs on ${e.domains.join(", ")}`;
-  if (e.type === "fetch") return `${e.ok ? "Read" : "Couldn't read"} ${hostAndPath(e.url)}`;
-  return `Writing the guide from ${e.pages} ${e.pages === 1 ? "page" : "pages"}`;
+function describeFetch(e: Extract<ResearchEvent, { type: "fetch" }>): string {
+  const url = hostAndPath(e.url);
+  if (!e.ok) return `Couldn't read ${url}`;
+  if (!e.landed) return `Read ${url}`;
+  if (e.duplicate) return `${url} redirects to ${hostAndPath(e.landed)}, already read`;
+  return `Read ${url}, which redirects to ${hostAndPath(e.landed)}`;
 }
 
-/** Runs the research through /api/research and shows its progress, then the guide. */
+function describe(e: ResearchEvent): string {
+  if (e.type === "plan") return `Reading the developer docs on ${e.domains.join(", ")}`;
+  if (e.type === "fetch") return describeFetch(e);
+  if (e.type === "fallback") return `${modelName(e.from)} ${failureWhy(e.reason)}, so ${modelName(e.to)} is taking over`;
+  if (e.type === "writing") return `Writing the guide from ${e.pages} ${e.pages === 1 ? "page" : "pages"}`;
+  if (e.type === "deepening") return `${modelName(e.model)} is writing it again to check it`;
+  return "Draft ready";
+}
+
+const seconds = (since: number) => Math.round((Date.now() - since) / 1000);
+
+/** Runs the research through /api/research: progress, then a fast draft, then the checked guide. */
 export function ResearchPanel({ subject, name }: { subject: Subject; name: string }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const log = useRef<ResearchEvent[]>([]);
 
   async function run() {
+    const started = Date.now();
+    const timing: Timing = {};
+    let draft: Finished | null = null;
     log.current = [];
     setState({ status: "running", log: [] });
-    const fail = (message: string) => setState({ status: "failed", message, log: log.current });
+    // Once a draft is on screen, a failure keeps it there with a note instead of taking it away.
+    const fail = (message: string) =>
+      draft
+        ? setState({ status: "done", final: draft, timing, note: `The second check stopped: ${message}` })
+        : setState({ status: "failed", message, log: log.current });
 
     let res: Response;
     try {
@@ -57,26 +82,36 @@ export function ResearchPanel({ subject, name }: { subject: Subject; name: strin
       buffer = rest;
       for (const { event, data } of frames) {
         if (event === "done") {
-          const d = data as { result: ResearchResult; share: string | null };
-          return setState({ status: "done", result: d.result, share: d.share });
+          timing.done = seconds(started);
+          return setState({ status: "done", final: data as Finished, timing });
         }
         if (event === "error") return fail((data as { message: string }).message);
-        log.current = [...log.current, data as ResearchEvent];
-        setState({ status: "running", log: log.current });
+        if (event === "draft") {
+          draft = data as Finished;
+          timing.draft = seconds(started);
+          continue;
+        }
+        const e = data as ResearchEvent;
+        log.current = [...log.current, e];
+        if (e.type === "deepening" && draft) setState({ status: "drafted", draft, deepModel: e.model, since: Date.now(), timing });
+        else if (!draft) setState({ status: "running", log: log.current });
       }
     }
     fail("The research stopped before it finished. Try again.");
   }
 
-  if (state.status === "done") {
-    const shareUrl = state.share && typeof window !== "undefined" ? new URL(state.share, window.location.origin).href : null;
+  if (state.status === "drafted" || state.status === "done") {
+    const shown = state.status === "drafted" ? state.draft : state.final;
     return (
       <div className="space-y-8">
-        <div className="flex flex-wrap gap-3">
-          <CopyButton text={researchedGuideAsMarkdown(name, state.result)} label="Copy as Markdown" />
-          {shareUrl && <CopyButton text={shareUrl} label="Copy share link" />}
+        {state.status === "drafted" ? (
+          <Checking model={state.deepModel} draftModel={state.draft.result.model} pages={state.draft.result.retrievedUrls.length} since={state.since} />
+        ) : (
+          <Toolbar name={name} finished={shown} timing={state.timing} note={state.note} />
+        )}
+        <div className={state.status === "drafted" ? "opacity-80" : undefined}>
+          <ResearchedGuide name={name} research={shown.result} />
         </div>
-        <ResearchedGuide name={name} research={state.result} />
       </div>
     );
   }
@@ -94,7 +129,7 @@ export function ResearchPanel({ subject, name }: { subject: Subject; name: strin
         {running ? "Researching…" : state.status === "failed" ? "Try again" : `Research ${name}'s developer docs`}
       </button>
       <div aria-live="polite" className="space-y-2 text-sm">
-        {running && entries.length === 0 && <p className="text-muted">Finding the docs. This usually takes under a minute.</p>}
+        {running && entries.length === 0 && <p className="text-muted">Finding the docs. A first draft usually takes under 20 seconds.</p>}
         {entries.length > 0 && (
           <ol className="max-w-3xl space-y-1 font-mono text-xs text-muted">
             {entries.map((e, i) => (
@@ -106,6 +141,42 @@ export function ResearchPanel({ subject, name }: { subject: Subject; name: strin
         )}
         {state.status === "failed" && <p className="text-[var(--v-unknown)]">{state.message}</p>}
       </div>
+    </div>
+  );
+}
+
+/** Shown above the draft while the deeper model rewrites it. */
+function Checking({ model, draftModel, pages, since }: { model: string; draftModel: string; pages: number; since: number }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setElapsed(seconds(since)), 1000);
+    return () => clearInterval(timer);
+  }, [since]);
+  return (
+    <div aria-live="polite" className="max-w-3xl border-l-4 border-[var(--v-managed)] bg-surface px-4 py-3 text-sm leading-relaxed">
+      <p className="font-medium">
+        This is {modelName(draftModel)}&apos;s fast draft. {modelName(model)} is writing the guide again from the same{" "}
+        {pages} {pages === 1 ? "page" : "pages"} to check it.
+      </p>
+      <p className="text-muted">
+        <span className="tabular-nums">{elapsed} s</span> so far; it usually takes one to two minutes. The guide updates here, with
+        what changed.
+      </p>
+    </div>
+  );
+}
+
+function Toolbar({ name, finished, timing, note }: { name: string; finished: Finished; timing: Timing; note?: string }) {
+  const shareUrl = finished.share && typeof window !== "undefined" ? new URL(finished.share, window.location.origin).href : null;
+  const times = [timing.draft !== undefined && `draft in ${timing.draft} s`, timing.done !== undefined && `finished in ${timing.done} s`].filter(Boolean);
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <CopyButton text={researchedGuideAsMarkdown(name, finished.result)} label="Copy as Markdown" />
+        {shareUrl && <CopyButton text={shareUrl} label="Copy share link" />}
+        {times.length > 0 && <span className="text-sm text-muted">Researched live: {times.join(", ")}.</span>}
+      </div>
+      {note && <p className="text-sm text-[var(--v-unknown)]">{note}</p>}
     </div>
   );
 }

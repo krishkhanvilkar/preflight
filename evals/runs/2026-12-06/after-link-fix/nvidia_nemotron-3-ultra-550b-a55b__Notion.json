@@ -1,0 +1,161 @@
+{
+  "app": "Notion",
+  "label": "nvidia/nemotron-3-ultra-550b-a55b",
+  "seconds": 50.349,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://app.notion.com/developers/connections",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "redirect URIs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "no",
+      "verdict": "right"
+    },
+    {
+      "id": "install-scope",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "notion.com"
+      ],
+      "summary": "Notion offers three OAuth integration types: Internal connections (single workspace, static token), OAuth integrations (scoped to selected workspaces), and Public integrations (any workspace). For Composio custom auth you will create either an OAuth integration (if you only need specific workspaces) or a Public integration (if any workspace should be able to connect). Both use the same OAuth 2.0 flow and are created in the Developer portal. Marketplace listing is optional and requires a separate security review (5–10 business days). You can use a public integration immediately after creation without listing it.",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve in the Developer portal; no paid plan, admin role, or partner approval required to create an OAuth integration or public integration. Only Marketplace listing triggers a review.",
+      "developerConsoleUrl": "https://app.notion.com/developers/connections",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "review",
+      "prerequisites": [
+        {
+          "item": "A Notion account",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/notion-api/quick-start"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the Developer portal and start a new connection",
+          "detail": "Go to https://app.notion.com/developers/connections and select New connection.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Choose authentication method and installation scope",
+          "detail": "Under Authentication method, choose OAuth. For Installable in, pick Or select 1 or more workspaces (OAuth integration) or Any workspace (Public integration). This choice cannot be changed later.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Enter connection name and redirect URI(s)",
+          "detail": "Fill in the connection name and add your redirect URI(s) in the OAuth configuration section. The redirect URI is where users are sent after authorizing.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Create the connection",
+          "detail": "Select Create connection. The current workspace becomes the development workspace and cannot be changed later.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Select capabilities (scopes)",
+          "detail": "On the Configuration tab, choose the capabilities your app needs (e.g., read pages, update databases, add comments).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Copy OAuth client ID and client secret",
+          "detail": "From the Configuration tab, copy the OAuth client ID and OAuth client secret. These are required for the OAuth token exchange.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Implement the OAuth 2.0 authorization flow",
+          "detail": "Use the authorization URL from the Configuration tab. Direct users to it; they will grant access via the page picker. Exchange the returned code for an access token at the token endpoint.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/authorization/overview"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "Capabilities (Notion's term for scopes)",
+          "purpose": "Determine which operations the connection can perform, such as reading pages, updating databases, or adding comments. Specific capability names are not listed in the provided pages.",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/overview"
+        }
+      ],
+      "review": {
+        "required": "no",
+        "name": "Marketplace listing review",
+        "detail": "Only required if you want to list the public integration on the Notion Marketplace. You can create and use a public integration without listing it. The review checks branding, quality, and baseline criteria.",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
+      },
+      "redirectUriField": {
+        "name": "redirect URIs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+      },
+      "blockers": [
+        {
+          "blocker": "Installation scope is immutable after creation. If you choose Or select 1 or more workspaces (OAuth integration), you cannot later make it available to any workspace; you must create a new public integration.",
+          "fallback": "Create a new integration with the desired scope."
+        },
+        {
+          "blocker": "On Business and Enterprise plans, personal access token creation is restricted by default and must be enabled by a workspace owner in Settings → Connections.",
+          "fallback": "Use an OAuth integration or internal connection instead, which are not subject to this restriction."
+        }
+      ],
+      "unknowns": [
+        "What are the exact capability (scope) names and their granular permissions?",
+        "How long does the initial OAuth integration creation take before the first authorization can succeed?",
+        "Does the security review for Marketplace listing also apply to the OAuth integration itself, or only to the listing?",
+        "What are the rate limits and token lifetime for OAuth access tokens?"
+      ],
+      "coverage": {
+        "documented": 11,
+        "total": 11
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.notion.com/guides/notion-api/quick-start",
+      "https://developers.notion.com/guides/authorization/overview",
+      "https://developers.notion.com/reference/intro",
+      "https://developers.notion.com/guides/connections-and-tokens/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "https://developers.notion.com/guides/authorization/credential-security",
+      "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-06T21:09:28.501Z"
+  }
+}

@@ -19,7 +19,7 @@ const guide = (over: Partial<ResearchedGuide> = {}): ResearchedGuide => ({
   ],
   scopes: [],
   review: { required: "unknown", name: null, detail: null, sourceUrl: null },
-  redirectUriField: { name: "Redirect URL", sourceUrl: "https://docs.vercel.com/integrations/" },
+  redirectUriField: { name: "Redirect URL", takes: "url", sourceUrl: "https://docs.vercel.com/integrations/" },
   blockers: [],
   unknowns: ["Whether marketplace review is needed for private use"],
   ...over,
@@ -80,6 +80,15 @@ describe("labelEvidence", () => {
   test("a developer console URL off the official domains is dropped", () => {
     const l = labelEvidence(guide({ developerConsoleUrl: "https://evil.example.com/login" }), retrieved);
     expect(l.developerConsoleUrl).toBeNull();
+  });
+
+  test("keeps a console on another domain when the vendor's own docs link to that exact address", () => {
+    // Slack: docs on slack.dev, console on api.slack.com.
+    const linked = ["https://api.slack.com/apps"];
+    expect(labelEvidence(guide({ developerConsoleUrl: "https://api.slack.com/apps/" }), retrieved, linked).developerConsoleUrl).toBe(
+      "https://api.slack.com/apps/",
+    );
+    expect(labelEvidence(guide({ developerConsoleUrl: "https://api.slack.com/admin" }), retrieved, linked).developerConsoleUrl).toBeNull();
   });
 });
 

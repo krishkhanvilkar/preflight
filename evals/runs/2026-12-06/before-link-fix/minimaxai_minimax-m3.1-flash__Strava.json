@@ -1,0 +1,224 @@
+{
+  "app": "Strava",
+  "label": "minimaxai/minimax-m3.1-flash",
+  "seconds": 47.516,
+  "answeredBy": "minimaxai/minimax-m3.1-flash",
+  "fallbacks": [],
+  "pages": 3,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://www.strava.com/settings/api",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Authorization Callback Domain",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "domain",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "subscription",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "athlete-cap",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "strava.com"
+      ],
+      "summary": "Strava uses OAuth2. You register an application in the Strava API settings page, copy its client ID and client secret into Composio, and set Strava's Authorization Callback Domain to the host of Composio's callback URL. A Strava subscription is required to create an app.",
+      "difficulty": "Medium",
+      "difficultyReason": "Creating the app is self-serve, but a Strava subscription is required, and an app must be submitted for review before it can serve more than 10 connected athletes.",
+      "developerConsoleUrl": "https://www.strava.com/settings/api",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "A Strava account",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "item": "A Strava subscription",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create a Strava account",
+          "detail": "Sign up at https://www.strava.com/register if you do not already have a Strava account, then log in.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Open the API application settings and create an app",
+          "detail": "Go to https://www.strava.com/settings/api and create an app. Strava states that a subscription is required to create an app.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Copy the app's credentials",
+          "detail": "On the My API Application page, copy the Client ID and Client Secret. Strava says to keep the secret, access token, and refresh token confidential.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Set the Authorization Callback Domain",
+          "detail": "Set Authorization Callback Domain to the host of Composio's callback URL. Strava's redirect_uri must be within the callback domain you specify, and localhost and 127.0.0.1 are white-listed.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "title": "Enter the credentials and callback in Composio",
+          "detail": "Create the Strava custom auth config in Composio and enter the Client ID, Client Secret, and the callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback.",
+          "actor": "human",
+          "evidence": "Inferred"
+        },
+        {
+          "title": "Configure the OAuth flow in Composio",
+          "detail": "Use the web authorization endpoint https://www.strava.com/oauth/authorize with response_type=code, the redirect_uri set to the Composio callback URL, the client_id, and the scopes your integration needs.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "title": "Exchange the authorization code for tokens",
+          "detail": "After Strava redirects back with a code and the granted scope, POST to https://www.strava.com/oauth/token with client_id, client_secret, code, and grant_type=authorization_code. Strava returns a refresh token, a short-lived access token, and the granted scope.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "title": "Store the latest refresh token and handle token expiry",
+          "detail": "Access tokens expire six hours after creation. Refresh them with grant_type=refresh_token and always persist and use the most recently issued refresh token, because older refresh tokens are invalidated immediately.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "title": "Test with your own account",
+          "detail": "In single-player mode only your own Strava account can authenticate with the app, so you can build and test against your own data. Strava also exposes a public access token on the API application settings page for getting started.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Upgrade access and submit for review",
+          "detail": "After the app is configured in your API dashboard, upgrade access directly from the API Settings Dashboard. This raises athlete capacity to 10. Once the app reaches 10 connected athletes and you are ready to scale, submit the app for review.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Read public segments, public routes, public profile data, public posts, public events, club feeds, and leaderboards.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "read_all",
+          "purpose": "Read private routes, private segments, and private events for the user.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "profile:read_all",
+          "purpose": "Read all profile information even if the user has set profile visibility to Followers or Only You.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "profile:write",
+          "purpose": "Update the user's weight and Functional Threshold Power (FTP), and star or unstar segments on their behalf.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:read",
+          "purpose": "Read the user's activity data for activities visible to Everyone and Followers, excluding privacy zone data. Required for activity webhooks.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:read_all",
+          "purpose": "The same access as activity:read, plus privacy zone data and the user's activities set to Only You.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        },
+        {
+          "name": "activity:write",
+          "purpose": "Create manual activities and uploads, and edit any activities visible to the app based on its activity read access level.",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/authentication/"
+        }
+      ],
+      "review": {
+        "required": "yes",
+        "name": "App review",
+        "detail": "New applications start in single-player mode, where only your own Strava account can authenticate with the app. After configuring the app in your API dashboard, you can upgrade access directly from the API Settings Dashboard, which raises athlete capacity to 10. Once your app reaches 10 connected athletes and you are ready to scale further, submit your app for review. The documentation does not describe the review criteria, a verification or security assessment, a marketplace approval step, or a review timeline.",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "redirectUriField": {
+        "name": "Authorization Callback Domain",
+        "takes": "domain",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "blockers": [
+        {
+          "blocker": "A Strava subscription is required to create an app.",
+          "fallback": "None documented. The docs only state that a Strava subscription is a prerequisite for creating an app, and no alternative app-creation or API-key path is described for developers without a subscription. The API application settings page does provide a public access token to get started, and you can get data for yourself without authentication for testing purposes, but Strava still requires OAuth 2.0 to request data for any other athlete. Strava's API terms also require you to implement webhooks so you know when an athlete has deauthorized your app, and the API supports per-application rate limits of 200 requests per 15 minutes and up to 2,000 requests per day by default, or 400 per 15 minutes and 4,000 per day after the upgrade described in the review section. Segment and segment leaderboard data is available to all applications without user authorization. The app's scope choices also affect what data you can request, so request only the scopes your integration needs and make it clear to users which scopes the app relies on, since athletes can opt out of any requested scope."
+        }
+      ],
+      "unknowns": [
+        "What the app review criteria are, and whether it includes verification, a security assessment, or marketplace approval.",
+        "How long the app review takes.",
+        "How long it takes to get a first working connection and to reach production.",
+        "Whether an admin role or a verified domain is required.",
+        "Whether the Authorization Callback Domain field accepts a full URL or only a host, since the docs only say to enter a domain and that redirect_uri must be within that domain."
+      ],
+      "coverage": {
+        "documented": 20,
+        "total": 21
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.strava.com/docs/authentication/",
+      "https://developers.strava.com/docs/",
+      "https://developers.strava.com/docs/getting-started/"
+    ],
+    "model": "minimaxai/minimax-m3.1-flash",
+    "researchedAt": "2026-12-06T20:50:57.208Z"
+  }
+}

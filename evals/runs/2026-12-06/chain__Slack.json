@@ -1,0 +1,137 @@
+{
+  "app": "Slack",
+  "label": "chain",
+  "seconds": 6.507,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://api.slack.com/apps",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "distribution",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "Register a Slack app in the Slack API console, configure your scopes and redirect URL, and use your client ID and client secret for custom OAuth configuration.",
+      "difficulty": "Easy",
+      "difficultyReason": "Creating an app and configuring it is self-serve directly in the Slack app management console.",
+      "developerConsoleUrl": "https://api.slack.com/apps",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "A Slack account and workspace for development",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/using-token-rotation/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create the app",
+          "detail": "Navigate to the Slack app management page and click to create a new app from scratch or from a manifest.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Configure redirect URL and scopes",
+          "detail": "Go to the OAuth & Permissions section of your app settings to configure your redirect URL and required bot or user scopes.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "incoming-webhook",
+          "purpose": "Enables sending incoming webhooks to Slack.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Grants permission to use slash commands.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Grants permission to read search data on behalf of the user.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [],
+      "unknowns": [
+        "Is there a marketplace review or verification required before public distribution?",
+        "How long does it take to reach a first working connection or production?",
+        "What specific plan requirements exist for publishing apps?"
+      ],
+      "coverage": {
+        "documented": 7,
+        "total": 8
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/",
+      "https://docs.slack.dev/reference/scopes/managed_apps.install/"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T21:22:35.395Z"
+  }
+}

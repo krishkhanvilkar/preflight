@@ -1,0 +1,162 @@
+{
+  "app": "Notion",
+  "label": "chain",
+  "seconds": 139.091,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [
+    "gemini-3.5-flash-lite timeout"
+  ],
+  "draft": null,
+  "pages": 9,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://app.notion.com/developers/connections",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "redirect URIs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "install-scope",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "notion.com"
+      ],
+      "summary": "Notion OAuth integrations are created in the Developer portal at https://app.notion.com/developers/connections. You need a Notion account and must be a workspace owner (or have a workspace owner enable PAT creation on Business/Enterprise plans). The process is self-serve: create a new connection, choose OAuth, add redirect URIs, pick installation scope (Any workspace for public, or select specific workspaces for scoped), then copy the client ID and secret from the Configuration tab. No review is required to use the OAuth flow; Marketplace listing is optional and has a separate 5–10 business day security review. Capabilities (scopes) are chosen in the Configuration tab but the docs do not list them. The redirect URI field is labeled \"redirect URIs\" in the OAuth configuration section. Fallbacks include personal access tokens (for single-user scripts) and internal connections (for team-owned workspace automations).",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve in the Developer portal; only requires a Notion account and workspace owner role. No paid plan, partner program, or sales contact needed for OAuth integration creation.",
+      "developerConsoleUrl": "https://app.notion.com/developers/connections",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "Marketplace listing (optional) takes 5–10 business days for review; OAuth integration itself works immediately after creation.",
+      "prerequisites": [
+        {
+          "item": "Notion account",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/notion-api/quick-start"
+        },
+        {
+          "item": "Workspace owner role (to create connections)",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/authorization/overview"
+        },
+        {
+          "item": "On Business/Enterprise plans, workspace owner must enable PAT creation in Settings → Connections",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/notion-api/quick-start"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the Developer portal",
+          "detail": "Go to https://app.notion.com/developers/connections in your browser.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        },
+        {
+          "title": "Create a new connection",
+          "detail": "On the Developer connections tab, select New connection.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        },
+        {
+          "title": "Configure OAuth integration",
+          "detail": "Enter a connection name. Under Authentication method, choose OAuth. Add your redirect URIs. Set Installable in to Any workspace (public) or Or select 1 or more workspaces (scoped). Click Create connection.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        },
+        {
+          "title": "Select capabilities",
+          "detail": "On the Configuration tab, choose the capabilities your app needs.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        },
+        {
+          "title": "Copy credentials",
+          "detail": "Copy the OAuth client ID and OAuth client secret from the Configuration tab.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "capabilities (Notion uses \"capabilities\" instead of OAuth scopes)",
+          "purpose": "Chosen on the Configuration tab; each capability grants specific API permissions (e.g., read/write pages, databases, users, comments). The exact capability names are not listed in the provided pages.",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": "Marketplace security review (only for Marketplace listing)",
+        "detail": "The Notion team reviews every Marketplace listing submission. OAuth integrations can be used via OAuth flow without Marketplace listing or review. If you submit for Marketplace, expect feedback within 5–10 business days. The review checks brand/trademark, quality, and baseline criteria.",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
+      },
+      "redirectUriField": {
+        "name": "redirect URIs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+      },
+      "blockers": [
+        {
+          "blocker": "PAT creation restricted by default on Business/Enterprise plans",
+          "fallback": "Ask a workspace owner to enable it in Settings → Connections, or use an OAuth integration instead of a PAT for multi-user apps."
+        },
+        {
+          "blocker": "Must be a workspace owner to create connections",
+          "fallback": "Request workspace owner to create the connection or grant ownership."
+        }
+      ],
+      "unknowns": [
+        "What are the exact capability (scope) names and what each grants?",
+        "Is there any user cap or test-user limit for new OAuth integrations before Marketplace review?",
+        "How long does it take to implement the OAuth flow and get a first working connection (not documented)?",
+        "Can a non-workspace-owner create an OAuth integration if added as a connection owner later?",
+        "Does the redirect URIs field accept multiple URLs or only one?"
+      ],
+      "coverage": {
+        "documented": 11,
+        "total": 11
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.notion.com/guides/notion-api/quick-start",
+      "https://developers.notion.com/guides/authorization/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "https://developers.notion.com/guides/authorization/credential-security",
+      "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "https://developers.notion.com/reference/create-a-token",
+      "https://developers.notion.com/reference/refresh-a-token",
+      "https://developers.notion.com/guides/link-previews/introduction"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-07T14:34:10.850Z"
+  }
+}

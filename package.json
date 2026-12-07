@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "sync": "node scripts/sync-catalog.mts",
+    "eval": "node scripts/eval.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

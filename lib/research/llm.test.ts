@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { GEMINI_BASE_URL, LlmError, completeJson, llmConfigFromEnv, parseJsonText, type LlmConfig } from "./llm.ts";
+import { GEMINI_BASE_URL, LlmError, NVIDIA_BASE_URL, completeJson, createModelCooldown, llmChainFromEnv, llmConfigFromEnv, parseJsonText, type LlmConfig } from "./llm.ts";
 
 const config: LlmConfig = { baseUrl: GEMINI_BASE_URL, apiKey: "test-key", model: "gemini-3.8-flash", reasoningEffort: "low" };
 const schema = { type: "object", properties: { a: { type: "number" } }, required: ["a"], additionalProperties: false };
@@ -23,6 +23,68 @@ function scripted(...responses: (() => Response)[]) {
 const ask = (impl: typeof fetch) =>
   completeJson({ config, name: "thing", schema, system: "Be exact.", user: "Give a.", fetch: impl, retryDelayMs: 0 });
 
+describe("llmChainFromEnv", () => {
+  const ids = (env: Record<string, string>) => llmChainFromEnv(env).map((c) => `${c.baseUrl === NVIDIA_BASE_URL ? "nvidia" : "gemini"}:${c.model}`);
+
+  test("is empty with no key at all", () => {
+    expect(llmChainFromEnv({})).toEqual([]);
+  });
+
+  test("drafts with Flash Lite, deepens with NVIDIA's open model, and keeps 3.8 Flash last", () => {
+    expect(ids({ NVIDIA_API_KEY: "n", LLM_API_KEY: "g" })).toEqual(["gemini:gemini-3.5-flash-lite", "nvidia:nvidia/nemotron-3-ultra-550b-a55b", "gemini:gemini-3.8-flash"]);
+    expect(ids({ NVIDIA_API_KEY: "n" })).toEqual(["nvidia:nvidia/nemotron-3-ultra-550b-a55b"]);
+    expect(ids({ LLM_API_KEY: "g" })).toEqual(["gemini:gemini-3.5-flash-lite", "gemini:gemini-3.8-flash"]);
+  });
+
+  test("lets each provider's models be listed, and skips repeats", () => {
+    expect(
+      ids({ NVIDIA_API_KEY: "n", NVIDIA_MODELS: "a/one, b/two, a/one", LLM_API_KEY: "g", LLM_FALLBACK_MODELS: "gemini-3.5-flash-lite, gemini-x" }),
+    ).toEqual(["gemini:gemini-3.5-flash-lite", "nvidia:a/one", "nvidia:b/two", "gemini:gemini-x"]);
+    expect(ids({ LLM_API_KEY: "g", LLM_FALLBACK_MODELS: "" })).toEqual(["gemini:gemini-3.5-flash-lite"]);
+    expect(ids({ LLM_API_KEY: "g", LLM_MODEL: "gemini-3.8-flash" })).toEqual(["gemini:gemini-3.8-flash"]);
+  });
+
+  test("sends no reasoning setting to NVIDIA, and keeps each key with its own provider", () => {
+    const [gemini, nvidia, last] = llmChainFromEnv({ NVIDIA_API_KEY: "n", LLM_API_KEY: "g" });
+    expect(nvidia).toMatchObject({ apiKey: "n", reasoningEffort: null });
+    expect(gemini).toMatchObject({ apiKey: "g", reasoningEffort: "low" });
+    expect(last).toMatchObject({ apiKey: "g", reasoningEffort: "low" });
+  });
+
+  test("gives NVIDIA's slower model a longer share of the time than the fast models", () => {
+    const [gemini, nvidia] = llmChainFromEnv({ NVIDIA_API_KEY: "n", LLM_API_KEY: "g" });
+    expect(gemini.timeouts).toBeUndefined();
+    expect(nvidia.timeouts?.write).toBeGreaterThan(60_000);
+  });
+});
+
+describe("createModelCooldown", () => {
+  test("benches a model out of quota or refused for the full time, but an overloaded or slow one only briefly", () => {
+    let now = 0;
+    const cooldown = createModelCooldown(600_000, () => now, 60_000);
+    cooldown.failed("quota", "rate_limited");
+    cooldown.failed("busy", "unavailable");
+    cooldown.failed("slow", "timeout");
+    now = 60_001;
+    expect(cooldown.isCooling("quota")).toBe(true);
+    expect(cooldown.isCooling("busy")).toBe(false);
+    expect(cooldown.isCooling("slow")).toBe(false);
+  });
+
+  test("skips a model that just failed until the cooldown ends, and forgets it once it answers", () => {
+    let now = 1_000;
+    const cooldown = createModelCooldown(60_000, () => now);
+    expect(cooldown.isCooling("m")).toBe(false);
+    cooldown.failed("m");
+    expect(cooldown.isCooling("m")).toBe(true);
+    now += 60_001;
+    expect(cooldown.isCooling("m")).toBe(false);
+    cooldown.failed("m");
+    cooldown.answered("m");
+    expect(cooldown.isCooling("m")).toBe(false);
+  });
+});
+
 describe("llmConfigFromEnv", () => {
   test("is off without a key", () => {
     expect(llmConfigFromEnv({})).toBeNull();
@@ -30,7 +92,7 @@ describe("llmConfigFromEnv", () => {
   });
 
   test("defaults to Gemini's free model with low reasoning effort", () => {
-    expect(llmConfigFromEnv({ LLM_API_KEY: "k" })).toEqual({ ...config, apiKey: "k" });
+    expect(llmConfigFromEnv({ LLM_API_KEY: "k" })).toEqual({ ...config, apiKey: "k", model: "gemini-3.5-flash-lite" });
   });
 
   test("needs a model name for any other provider, and adds the trailing slash", () => {
@@ -72,6 +134,13 @@ describe("completeJson", () => {
     const { impl, sent } = scripted(() => status(503), () => reply('{"a":3}'));
     expect(await ask(impl)).toEqual({ a: 3 });
     expect(sent).toHaveLength(2);
+  });
+
+  test("hands an outage straight back when another model is next in line", async () => {
+    const { impl, sent } = scripted(() => status(503), () => reply('{"a":3}'));
+    const error = await completeJson({ config, name: "thing", schema, system: "s", user: "u", fetch: impl, retryDelayMs: 0, retryUnavailable: false }).catch((e: unknown) => e);
+    expect((error as LlmError).kind).toBe("unavailable");
+    expect(sent).toHaveLength(1);
   });
 
   test("never retries a bad key or a spent quota", async () => {

@@ -16,6 +16,7 @@ export const RESEARCH_QUESTIONS = [
   "The exact name of the field where the redirect or callback URI goes.",
   "Which OAuth scopes a typical integration needs, and what each grants.",
   "Is there a review, verification, security assessment or marketplace approval before users outside the developer's own account or workspace can connect? Its name, what it involves, and how long it takes if the docs say.",
+  "Until then, who can connect? Many vendors start new apps in a limited mode (only the developer's own account, a test-user list, or a small user cap). Say exactly what the pages say.",
   "How long to a first working connection, and how long to production, if the docs give any indication.",
   "Anything that would block a developer (plan gates, partner programs, sales contact), and the fallback if there is one, such as an API key scheme.",
 ];
@@ -62,6 +63,10 @@ Honesty
 - If the pages don't answer a question, leave the field null or the list empty and add the question to unknowns. Never guess a URL, scope name, form field name, plan requirement or review timeline.
 - officialDomains: the vendor's domains the pages are on.
 - developerConsoleUrl: the console URL only if a page gives it, else null.
+- timeToFirstConnection, timeToProduction: only a duration a page states. Don't estimate one; leave it null.
+- A limited mode before review (only the developer's own account, test users, a user cap) goes in blockers, with the way out as the fallback, and in review.detail.
+- redirectUriField.name: the label of the field in the vendor's console or app settings where the developer registers the callback, as the pages name it (such as "Redirect URLs" or "Authorization Callback Domain"). The redirect_uri query parameter of the authorize request is not that field: if the pages only describe the parameter, set name to null and add the question to unknowns.
+- redirectUriField.takes: "domain" if that field accepts only a domain or host, "url" if it takes a full URL, "unknown" if the pages don't say.
 - difficulty: Easy when it's self-serve in minutes; Medium when it needs an admin, a paid plan or several manual steps; Hard when it needs a review, partner approval or a sales contact.
 - steps: actor is "human" for anything a person must do in a browser (forms, consent, uploads), "agent" for anything that could be scripted.
 - review.required: "unknown" if the pages don't say.

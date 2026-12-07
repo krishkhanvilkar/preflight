@@ -1,0 +1,157 @@
+{
+  "app": "Zoom",
+  "label": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "seconds": 50.531,
+  "answeredBy": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fallbacks": [],
+  "pages": 9,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "limited-mode",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "allow-list",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "role",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "zoom.us"
+      ],
+      "summary": "Zoom OAuth app registration guide",
+      "difficulty": "Medium",
+      "difficultyReason": "Requires an administrator to enable permissions and a review for public distribution.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "admin role",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/internal-apps/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create an OAuth app on the Zoom App Marketplace (or via the Local Test page).",
+          "detail": "Navigate to the Local Test page and choose **Add App Now**.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        },
+        {
+          "title": "Configure the OAuth app settings.",
+          "detail": "Set the redirect URI, client ID, and client secret in the app’s settings page.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        },
+        {
+          "title": "Add the app to your Zoom account.",
+          "detail": "Use the **Add App Now** button on the Local Test page to install the app under your account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        },
+        {
+          "title": "Obtain the client ID and client secret.",
+          "detail": "These credentials appear on the app’s build page after the app is created.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "user:read:user",
+          "purpose": "Grants read access to the authenticated user’s basic profile information.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        },
+        {
+          "name": "user:read:user:admin",
+          "purpose": "Grants admin‑level privileges for managing users and meetings across the account.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        },
+        {
+          "name": "imchat:bot",
+          "purpose": "Allows the app to send, edit, and delete Chatbot messages.",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/oauth.md"
+        }
+      ],
+      "review": {
+        "required": "yes",
+        "name": "App Submission Review process",
+        "detail": "Two‑phase review: first the Marketplace Operations team checks metadata, usability, and compliance; then the Marketplace Security team performs a security audit and focused test on Zoom OAuth scopes.",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/distribute/"
+      },
+      "redirectUriField": {
+        "name": null,
+        "takes": "unknown",
+        "evidence": "Inferred"
+      },
+      "blockers": [
+        {
+          "blocker": "An administrator must enable the View and Edit permissions for Server‑to‑Server OAuth apps and assign the appropriate scope permissions.",
+          "fallback": "If admin permission is unavailable, use the Server‑to‑Server account‑credentials flow (no user interaction) or keep the app private/internal to your Zoom account."
+        }
+      ],
+      "unknowns": [
+        "The developer console URL for creating a Zoom OAuth app.",
+        "The exact name of the field in the Zoom console where the redirect/callback URI is entered.",
+        "The typical time required to obtain a first working connection or to move to production."
+      ],
+      "coverage": {
+        "documented": 9,
+        "total": 10
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.zoom.us/docs/integrations/oauth/",
+      "https://developers.zoom.us/",
+      "https://developers.zoom.us/docs/integrations/",
+      "https://developers.zoom.us/docs/distribute/",
+      "https://developers.zoom.us/docs/zoom-apps/",
+      "https://developers.zoom.us/docs/internal-apps/",
+      "https://developers.zoom.us/docs/integrations/oauth.md",
+      "https://developers.zoom.us/docs/integrations/end-user-auth/",
+      "https://developers.zoom.us/docs/integrations/oauth-error-messages/"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "researchedAt": "2026-12-06T20:56:26.841Z"
+  }
+}

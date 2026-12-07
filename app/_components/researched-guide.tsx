@@ -1,5 +1,9 @@
-import type { ResearchResult } from "@/lib/research/pipeline.ts";
-import { CALLBACK } from "@/lib/composio.ts";
+import Link from "next/link";
+import type { ResearchResult, SecondPass } from "@/lib/research/pipeline.ts";
+import { callbackFor } from "@/lib/composio.ts";
+import { estimateEffort, type Estimate } from "@/lib/research/effort.ts";
+import { pagesRead } from "@/lib/research/markdown.ts";
+import { failureWhy, modelName } from "@/lib/research/model-names.ts";
 import { EvidenceTag } from "./evidence-tag.tsx";
 
 const REVIEW_TEXT = { yes: "Required", no: "Not required", unknown: "Not stated in the docs" } as const;
@@ -9,16 +13,19 @@ const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, 
 /** The agent's guide. Every sourced line shows how it's known; nothing here is marked verified. */
 export function ResearchedGuide({ name, research }: { name: string; research: ResearchResult }) {
   const g = research.guide;
+  const effort = estimateEffort(g);
   const facts: [string, React.ReactNode][] = [
     ["Difficulty", `${g.difficulty}. ${g.difficultyReason}`],
-    ["First connection", g.timeToFirstConnection ?? "Not stated in the docs"],
-    [
-      "Production",
-      g.timeToProduction
-        ? `${g.timeToProduction}${g.productionWaitingOn ? `, waiting on ${g.productionWaitingOn}` : ""}`
-        : "Not stated in the docs",
-    ],
+    ["First connection", <Timed key="first" estimate={effort.firstConnection} />],
+    ["Production", <Timed key="prod" estimate={effort.production} />],
   ];
+  if (effort.split) {
+    facts.push([
+      "Who does what",
+      `${effort.split.human} ${effort.split.human === 1 ? "step needs" : "steps need"} a person in a browser; an agent or script can do ${effort.split.agent}.`,
+    ]);
+  }
+  if (effort.limitedMode) facts.push(["Until approved", effort.limitedMode]);
   facts.push([
     "Treated as official",
     g.officialDomains.length ? g.officialDomains.join(", ") : "No vendor domain confirmed, so nothing is marked Documented",
@@ -45,6 +52,8 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
           ))}
         </dl>
       </div>
+
+      {research.secondPass && <SecondPassNote pass={research.secondPass} model={research.model} pages={research.retrievedUrls.length} />}
 
       {g.prerequisites.length > 0 && (
         <Block title="Before you start">
@@ -77,8 +86,10 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
         </ol>
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-4 border-rule pl-4">
           <span>
-            Paste <code className="font-mono text-sm break-all">{CALLBACK.current}</code> into{" "}
+            {g.redirectUriField.takes === "domain" ? "Enter" : "Paste"}{" "}
+            <code className="font-mono text-sm break-all">{callbackFor(g.redirectUriField.takes)}</code> into{" "}
             {g.redirectUriField.name ? <strong>{g.redirectUriField.name}</strong> : "the redirect URI field"}.
+            {g.redirectUriField.takes === "domain" ? " The field takes a domain, so enter the host only." : ""}
           </span>
           <EvidenceTag label={g.redirectUriField.name ? g.redirectUriField.evidence : "Unknown"} source={g.redirectUriField.source} />
         </p>
@@ -138,8 +149,8 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
 
       <footer className="space-y-3 border-t border-rule pt-5 text-sm leading-relaxed text-muted">
         <p>
-          Written by {research.model} on {new Date(research.researchedAt).toUTCString().slice(0, 16)} from{" "}
-          {research.retrievedUrls.length} pages our server read on {g.officialDomains.join(", ") || "the vendor's site"}.{" "}
+          Written by {modelName(research.model)} on {new Date(research.researchedAt).toUTCString().slice(0, 16)} from{" "}
+          {pagesRead(research.retrievedUrls.length)} our server read on {g.officialDomains.join(", ") || "the vendor's site"}.{" "}
           {g.coverage.documented} of {g.coverage.total} sourced lines trace to one of those pages; the rest are marked
           Inferred. No person has checked this guide yet.
         </p>
@@ -161,6 +172,77 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
         </details>
       </footer>
     </div>
+  );
+}
+
+const BASIS = {
+  stated: { tag: "From the docs", tone: "border-ink text-ink" },
+  estimated: { tag: "Estimate", tone: "border-[var(--v-register)] text-[var(--v-register)]" },
+  unknown: { tag: "Unknown", tone: "border-dashed border-[var(--v-unknown)] text-[var(--v-unknown)]" },
+} as const;
+
+/** A duration, whether the docs give it or it is worked out, and the working. */
+function Timed({ estimate }: { estimate: Estimate }) {
+  const { tag, tone } = BASIS[estimate.basis];
+  return (
+    <span className="space-y-0.5">
+      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span>{estimate.text}</span>
+        <span className={`inline-block rounded-sm border px-1.5 py-px text-xs ${tone}`}>{tag}</span>
+      </span>
+      {estimate.basis !== "stated" && <span className="block text-sm text-muted">{estimate.why}</span>}
+    </span>
+  );
+}
+
+/** What a second, slower model changed when it wrote the guide again from the same pages. */
+function SecondPassNote({ pass, model, pages }: { pass: SecondPass; model: string; pages: number }) {
+  const draft = modelName(pass.draftModel);
+  if (!pass.comparison) {
+    return (
+      <Block title="Not yet checked by a second model">
+        <p className="leading-relaxed">
+          This is {draft}&apos;s fast draft. A slower, more thorough model was asked to write it again as a check, but it{" "}
+          {failureWhy(pass.failure ?? "")}. In our <Link href="/evals" className="underline">evals</Link> the fast draft got fewer
+          of the hand-checked facts right, so treat its gaps with more care.
+        </p>
+      </Block>
+    );
+  }
+  const { changes, agreed } = pass.comparison;
+  return (
+    <Block title="Checked by a second model">
+      <p className="leading-relaxed">
+        {draft} drafted this guide in seconds. {modelName(model)} then wrote it again from the same {pagesRead(pages)}, without
+        seeing the draft, and this is its version.{" "}
+        {agreed.length > 0
+          ? `Both say the same about: ${agreed.join(", ")}. Two models agreeing on one page isn't proof, but they read it independently.`
+          : "They don't agree on any of the key facts, so check each against its source."}
+      </p>
+      {changes.length > 0 ? (
+        <table className="w-full max-w-3xl border-collapse text-sm">
+          <caption className="sr-only">What the second version changed from the draft</caption>
+          <thead>
+            <tr className="border-b border-rule text-left text-muted">
+              <th scope="col" className="py-1.5 pr-4 font-normal">What changed</th>
+              <th scope="col" className="py-1.5 pr-4 font-normal">Draft</th>
+              <th scope="col" className="py-1.5 font-normal">This version</th>
+            </tr>
+          </thead>
+          <tbody>
+            {changes.map((c) => (
+              <tr key={c.field} className="border-b border-rule align-baseline">
+                <th scope="row" className="py-1.5 pr-4 text-left font-medium">{c.label}</th>
+                <td className="py-1.5 pr-4 text-muted break-words">{c.before ?? "Not stated"}</td>
+                <td className="py-1.5 break-words">{c.after ?? "Not stated"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="text-muted">The second version changed none of the key facts.</p>
+      )}
+    </Block>
   );
 }
 

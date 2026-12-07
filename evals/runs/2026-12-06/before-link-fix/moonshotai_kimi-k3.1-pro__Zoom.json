@@ -1,0 +1,47 @@
+{
+  "app": "Zoom",
+  "label": "moonshotai/kimi-k3.1-pro",
+  "seconds": 214.967,
+  "answeredBy": null,
+  "fallbacks": [],
+  "pages": 0,
+  "error": "TimeoutError: The operation was aborted due to timeout",
+  "facts": [
+    {
+      "id": "console",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-field",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-takes",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "review",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "limited-mode",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "allow-list",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "role",
+      "verdict": "missed",
+      "said": null
+    }
+  ],
+  "result": null
+}

@@ -1,0 +1,47 @@
+{
+  "app": "Slack",
+  "label": "gemini-3.8-flash",
+  "seconds": 60.256,
+  "answeredBy": null,
+  "fallbacks": [],
+  "pages": 0,
+  "error": "unavailable 503",
+  "facts": [
+    {
+      "id": "console",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-field",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "redirect-takes",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "review",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "https",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "distribution",
+      "verdict": "missed",
+      "said": null
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "verdict": "missed",
+      "said": null
+    }
+  ],
+  "result": null
+}

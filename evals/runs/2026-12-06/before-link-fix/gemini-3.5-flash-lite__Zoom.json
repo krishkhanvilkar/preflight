@@ -1,0 +1,112 @@
+{
+  "app": "Zoom",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 7.283,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 6,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://marketplace.zoom.us/",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "OAuth Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "allow-list",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "role",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "zoom.us"
+      ],
+      "summary": "Register a user-managed OAuth app on the Zoom App Marketplace, configure the redirect URI, and supply your Client ID and Client Secret to Composio.",
+      "difficulty": "Hard",
+      "difficultyReason": "Requires an app submission review process, security audit, and security test for public distribution.",
+      "developerConsoleUrl": "https://marketplace.zoom.us/",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "App submission review process, metadata, usability, and compliance review, and a Marketplace Security team security audit.",
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Create an OAuth app",
+          "detail": "Create an OAuth app on the Zoom App Marketplace.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/"
+        }
+      ],
+      "scopes": [],
+      "review": {
+        "required": "yes",
+        "name": "App Submission Review",
+        "detail": "In the first phase, the Marketplace Operations team reviews metadata, usability, and compliance. In the second phase, the Marketplace Security team performs a Security Audit and a focused security test on Zoom scopes.",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/distribute/"
+      },
+      "redirectUriField": {
+        "name": "OAuth Redirect URL",
+        "takes": "unknown",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/integrations/oauth/"
+      },
+      "blockers": [
+        {
+          "blocker": "Public apps must undergo a dedicated App Submission Review process and security audit before external users can connect.",
+          "fallback": "Use unlisted apps, beta apps, or private apps for internal distribution or limited testing without standard Marketplace review."
+        }
+      ],
+      "unknowns": [
+        "Where does a developer create the OAuth app other than the general mention of the Zoom App Marketplace?",
+        "What specific account type, paid plan, admin role, or verified domain are required first?",
+        "What are the precise step-by-step instructions inside the developer console to create the app?",
+        "Which exact OAuth scopes a typical integration needs and what each grants.",
+        "How long does it take to get a first working connection or go to production?",
+        "Does the redirect URI field accept a full URL or just a domain?"
+      ],
+      "coverage": {
+        "documented": 3,
+        "total": 3
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.zoom.us/",
+      "https://developers.zoom.us/docs/integrations/",
+      "https://developers.zoom.us/docs/distribute/",
+      "https://developers.zoom.us/docs/zoom-apps/",
+      "https://developers.zoom.us/docs/internal-apps/",
+      "https://developers.zoom.us/docs/integrations/oauth/"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T20:50:39.080Z"
+  }
+}

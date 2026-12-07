@@ -1,0 +1,114 @@
+{
+  "app": "Notion",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 4.427,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 6,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://developers.notion.com",
+      "verdict": "wrong"
+    },
+    {
+      "id": "redirect-field",
+      "said": "redirect URIs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "install-scope",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "notion.com"
+      ],
+      "summary": "To register an OAuth app with Notion, use the Developer portal to create a new connection with OAuth authentication enabled, specify your redirect URIs and installation scope, choose your capabilities, and obtain your client ID and client secret.",
+      "difficulty": "Medium",
+      "difficultyReason": "Requires navigating the Developer portal, configuring installation scopes, and managing OAuth credentials.",
+      "developerConsoleUrl": "https://developers.notion.com",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [
+        {
+          "item": "Notion account",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/notion-api/quick-start"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the Developer portal",
+          "detail": "Go to Developer connections in the Developer portal and select New connection.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Configure your integration",
+          "detail": "Enter the connection name. Under Authentication method, choose OAuth, and add your redirect URIs. Choose your installation scope and select Create connection.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Get your OAuth credentials",
+          "detail": "Choose the capabilities your app needs on the Configuration tab, then copy your OAuth client ID and OAuth client secret.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        }
+      ],
+      "scopes": [],
+      "review": {
+        "required": "unknown",
+        "name": "Notion security review",
+        "detail": "Public connections must undergo a Notion security review before being listed on the Marketplace.",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+      },
+      "redirectUriField": {
+        "name": "redirect URIs",
+        "takes": "unknown",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+      },
+      "blockers": [],
+      "unknowns": [
+        "What specific OAuth scopes are available and what does each grant?",
+        "How long does the Notion security review take?",
+        "What does the redirect URI field take (url or domain)?"
+      ],
+      "coverage": {
+        "documented": 6,
+        "total": 6
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.notion.com/guides/authorization/overview",
+      "https://developers.notion.com/guides/notion-api/quick-start",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "https://developers.notion.com/guides/authorization/credential-security",
+      "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T20:50:26.187Z"
+  }
+}

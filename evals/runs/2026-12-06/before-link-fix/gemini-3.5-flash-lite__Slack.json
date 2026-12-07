@@ -1,0 +1,130 @@
+{
+  "app": "Slack",
+  "label": "gemini-3.5-flash-lite",
+  "seconds": 5.61,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "https",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "distribution",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "Register a Slack app in the developer console, configure your redirect URL under OAuth & Permissions, and use your client ID and client secret to authenticate.",
+      "difficulty": "Easy",
+      "difficultyReason": "Creating a Slack app is self-serve in your browser within minutes.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Create a new app",
+          "detail": "Click Create New App, select Pick features, then click Continue. Enter your App Name and select the workspace where you will build your app.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/using-token-rotation/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "incoming-webhook",
+          "purpose": "Sends incoming webhooks to Slack.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Adds slash commands.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Allows reading search results.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "authorizations:read",
+          "purpose": "Grants permission to list authorizations associated with the Events API.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/authorizations.read/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Inferred"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [],
+      "unknowns": [
+        "Where does a developer create the OAuth app? Give the developer console URL.",
+        "Is there a review, verification, security assessment or marketplace approval before users outside the developer's own account or workspace can connect?",
+        "Until then, who can connect?"
+      ],
+      "coverage": {
+        "documented": 6,
+        "total": 7
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/",
+      "https://docs.slack.dev/reference/scopes/managed_apps.install/"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-06T20:50:31.797Z"
+  }
+}

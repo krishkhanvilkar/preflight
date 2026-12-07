@@ -21,7 +21,7 @@ const research: ResearchResult = {
       steps: [{ title: "Create the app", detail: "Open Settings.", actor: "human", sourceUrl: DOC }],
       scopes: [{ name: "read", purpose: "Read data.", sourceUrl: null }],
       review: { required: "unknown", name: null, detail: null, sourceUrl: null },
-      redirectUriField: { name: "Callback URL", sourceUrl: DOC },
+      redirectUriField: { name: "Callback URL", takes: "url", sourceUrl: DOC },
       blockers: [],
       unknowns: ["How long review takes."],
     },
@@ -60,12 +60,20 @@ describe("researchedGuideAsMarkdown", () => {
     expect(md).toContain("**Callback URL**");
     expect(md).toContain("Not yet checked by a person.");
     expect(md).toContain("2 of 4 sourced lines");
+    expect(md).toContain("from 1 vendor page read on");
+  });
+
+  test("gives only the host when the vendor's field takes a domain, as Strava's does", () => {
+    const guide = { ...research.guide, redirectUriField: { ...research.guide.redirectUriField, name: "Authorization Callback Domain", takes: "domain" as const } };
+    const md = researchedGuideAsMarkdown("Strava", { ...research, guide, retrievedUrls: [DOC, DOC] });
+    expect(md).toContain("Enter the domain `backend.composio.dev` into **Authorization Callback Domain**");
+    expect(md).toContain("from 2 vendor pages read on");
   });
 });
 describe("hardening", () => {
   test("only counts an official domain the agent actually read a page on", () => {
     const g = labelEvidence(
-      { ...research.guide, officialDomains: ["acme.com", "attacker.example"], developerConsoleUrl: "https://attacker.example/login", steps: [], prerequisites: [], scopes: [], review: { required: "no", name: null, detail: null, sourceUrl: null }, redirectUriField: { name: null, sourceUrl: null } } as never,
+      { ...research.guide, officialDomains: ["acme.com", "attacker.example"], developerConsoleUrl: "https://attacker.example/login", steps: [], prerequisites: [], scopes: [], review: { required: "no", name: null, detail: null, sourceUrl: null }, redirectUriField: { name: null, takes: "url", sourceUrl: null } } as never,
       [DOC],
     );
     expect(g.officialDomains).toEqual(["acme.com"]);

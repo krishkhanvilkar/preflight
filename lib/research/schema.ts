@@ -6,6 +6,9 @@
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export const ACTORS = ["agent", "human"] as const;
 export const REVIEW = ["yes", "no", "unknown"] as const;
+/** What the vendor's redirect field accepts. Strava's "Authorization Callback Domain" takes a host, not a URL. */
+export const REDIRECT_TAKES = ["url", "domain", "unknown"] as const;
+export type RedirectTakes = (typeof REDIRECT_TAKES)[number];
 
 type Sourced = { sourceUrl: string | null };
 
@@ -23,7 +26,7 @@ export interface ResearchedGuide {
   steps: ({ title: string; detail: string; actor: (typeof ACTORS)[number] } & Sourced)[];
   scopes: ({ name: string; purpose: string } & Sourced)[];
   review: { required: (typeof REVIEW)[number]; name: string | null; detail: string | null } & Sourced;
-  redirectUriField: { name: string | null } & Sourced;
+  redirectUriField: { name: string | null; takes: RedirectTakes } & Sourced;
   blockers: { blocker: string; fallback: string }[];
   unknowns: string[];
 }
@@ -52,7 +55,7 @@ export const RESEARCHED_GUIDE_SCHEMA = obj({
   steps: arrayOf(obj({ title: str, detail: str, actor: { type: "string", enum: [...ACTORS] }, sourceUrl: nullableStr })),
   scopes: arrayOf(obj({ name: str, purpose: str, sourceUrl: nullableStr })),
   review: obj({ required: { type: "string", enum: [...REVIEW] }, name: nullableStr, detail: nullableStr, sourceUrl: nullableStr }),
-  redirectUriField: obj({ name: nullableStr, sourceUrl: nullableStr }),
+  redirectUriField: obj({ name: nullableStr, takes: { type: "string", enum: [...REDIRECT_TAKES] }, sourceUrl: nullableStr }),
   blockers: arrayOf(obj({ blocker: str, fallback: str })),
   unknowns: arrayOf(str),
 });
@@ -101,7 +104,7 @@ const guideCheck = isObject({
   steps: isArrayOf(isObject({ title: isStr, detail: isStr, actor: isOneOf(ACTORS), sourceUrl: isNullableStr })),
   scopes: isArrayOf(isObject({ name: isStr, purpose: isStr, sourceUrl: isNullableStr })),
   review: isObject({ required: isOneOf(REVIEW), name: isNullableStr, detail: isNullableStr, sourceUrl: isNullableStr }),
-  redirectUriField: isObject({ name: isNullableStr, sourceUrl: isNullableStr }),
+  redirectUriField: isObject({ name: isNullableStr, takes: isOneOf(REDIRECT_TAKES), sourceUrl: isNullableStr }),
   blockers: isArrayOf(isObject({ blocker: isStr, fallback: isStr })),
   unknowns: isArrayOf(isStr),
 });

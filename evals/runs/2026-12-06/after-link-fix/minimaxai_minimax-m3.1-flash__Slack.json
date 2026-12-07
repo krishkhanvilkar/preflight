@@ -1,0 +1,237 @@
+{
+  "app": "Slack",
+  "label": "minimaxai/minimax-m3.1-flash",
+  "seconds": 59.308,
+  "answeredBy": "minimaxai/minimax-m3.1-flash",
+  "fallbacks": [],
+  "pages": 8,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "no",
+      "verdict": "right"
+    },
+    {
+      "id": "https",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "distribution",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "You register a Slack app in Slack's App Management console at https://api.slack.com/apps. Slack pages give a concrete create-and-install flow but do not name a paid plan, admin role, or verified domain requirement for creating the app. Slack calls the callback field \"Redirect URL\" under OAuth & Permissions, and it takes a full HTTPS URL. The pages do not define a \"typical integration\" scope set, so scope guidance is limited to what the pages state about bot scopes, user scopes, and a few named examples.",
+      "difficulty": "Medium",
+      "difficultyReason": "Creating the app and configuring it is self-serve in the browser, but the docs do not give a time estimate, and the OAuth install flow requires implementing the authorize, redirect, and token-exchange steps.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [
+        {
+          "title": "Create the app in App Management",
+          "detail": "Open the App Management page, click Create New App, select Pick features, click Continue, enter your App Name, and select the workspace where you will build and test the app. The docs say that no matter which workspace you select, you can still distribute the app to other workspaces.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/using-token-rotation/"
+        },
+        {
+          "title": "Install the app to your associated workspace",
+          "detail": "Open the app dashboard and click Install App to Workspace within the Install App section. This one-click install generates an access token that works only within that associated workspace.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/app-management/distribution/"
+        },
+        {
+          "title": "Choose the scopes your app needs",
+          "detail": "Determine a minimum list of scopes and add them in the app's OAuth & Permissions settings. Bot scopes are requested with the scope parameter and user scopes with the user_scope parameter. An app has no access by default and can only do what its scopes allow.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Register the redirect URL",
+          "detail": "In App Management under OAuth & Permissions, add the callback URL https://backend.composio.dev/api/v3/toolkits/auth/callback as a Redirect URL. A Redirect URL must use HTTPS, cannot contain an anchor, and the redirect_uri you send must match it or be a subdirectory of it.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Copy the app credentials",
+          "detail": "Take the client ID and client secret from App Credentials under Basic Information on the app settings page. The client ID is also found on the App Management page.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/using-token-rotation/"
+        },
+        {
+          "title": "Enable unlisted distribution",
+          "detail": "In the app dashboard, scroll to Share Your App with Other Workspaces within the Manage Distribution section, complete every item in the supplied checklist, and click Activate Public Distribution. This gives you an embeddable Add to Slack button and a shareable install URL.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/app-management/distribution/"
+        },
+        {
+          "title": "Send the user to the authorize endpoint",
+          "detail": "Redirect the user to https://slack.com/oauth/v2/authorize with your client ID, the requested scopes, and a redirect_uri. If multiple Redirect URLs are configured, the same redirect_uri must be sent in both the authorize and access steps. If no redirect_uri is sent, Slack uses the first Redirect URL listed in App Management.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Wait for the user to approve",
+          "detail": "Slack redirects the user back to your redirect_uri with a temporary authorization code after the user approves the requested scopes.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Exchange the code for an access token",
+          "detail": "Your server sends the verification code together with the client ID and client secret to the oauth.v2.access API endpoint to get an access token.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Meet the SSL requirements for public installs",
+          "detail": "If your app is open to installation by other workspaces, it must support SSL for OAuth redirect URLs, request URLs for interaction payloads from interactive components, actions and slash commands, Block Kit interactive component options load URLs, and Events API request URLs.",
+          "actor": "agent",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/app-management/distribution/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "Bot scopes",
+          "purpose": "Grant permissions to your app's bot user, which acts with its own identity. Most apps use bot scopes. Bot tokens are tied to the app rather than a user, so the app can stay installed even if the installing user is deactivated.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "User scopes",
+          "purpose": "Let your app act on behalf of the user who installed or authorized it, accessing only what that user can see. User tokens represent the same access as the user, including the channels, conversations, users and reactions they can see.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "incoming-webhook",
+          "purpose": "Used in the docs as a bot scope example in the authorize URL. The scope reference page lists it as one of the scopes whose apps generally are not automatically uninstalled when the installer leaves the workspace.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Used in the docs as a bot scope example in the authorize URL. The scope reference page lists it as one of the scopes whose apps generally are not automatically uninstalled when the installer leaves the workspace.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "search:read",
+          "purpose": "Used in the docs as a user scope example in the authorize URL. The scope reference page says it unlocks reading messages in a channel or similar access.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "channels:read",
+          "purpose": "Used in the docs as a bot scope example. The scope reference page says each scope grants access to a specific set of actions or data.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "channels:history",
+          "purpose": "Used in the docs as a bot scope example. The token documentation says a user token granted channels:history gets access to conversations.history for any public channel.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "name": "authorizations:read",
+          "purpose": "Grants permission to list authorizations associated with the Events API. It may only be used with an app-level token.",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/authorizations.read/"
+        }
+      ],
+      "review": {
+        "required": "no",
+        "name": "Slack Marketplace review",
+        "detail": "Slack's Marketplace review is not required to distribute an unlisted app. Unlisted distributed apps are for testing with early customers, and the docs say that apps intended for commercial distribution should be submitted and approved for listing in the Slack Marketplace. Marketplace review has two parts: a preliminary review that confirms the app is ready for review by checking listing information, documentation, links and the reasons for each requested scope, and a functional review where a reviewer installs and tests the app and its functionality and scopes. Before you can submit, Slack runs automated tests, and you must fix any issues they detect. You must provide test account credentials, a short demo video for new submissions showing the full installation and OAuth flow, setup and end-to-end functionality including uninstallation, and the app must be installed on 10 or more active workspaces (a workspace used in the past 28 days). Feedback from the preliminary part generally takes up to 10 business days, and the functional review generally takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes.",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [
+        {
+          "blocker": "Your app must be able to be installed in other workspaces. By default a newly built Slack app can only be installed in its associated workspace, so you must set up an OAuth 2.0 flow and enable unlisted distribution.",
+          "fallback": "If the app stays associated with a single workspace, you can use the one-click Install App to Workspace flow and a single access token, but it works only within that associated workspace and the app cannot be distributed to other workspaces."
+        },
+        {
+          "blocker": "An unlisted app that is open to installation by other workspaces must support SSL for OAuth redirect URLs, request URLs for interaction payloads from interactive components, actions and slash commands, Block Kit interactive component options load URLs, and Events API request URLs.",
+          "fallback": "Keep the app on its associated workspace, where these public-installation SSL requirements do not apply."
+        },
+        {
+          "blocker": "Some workspaces restrict app installation so only workspace administrators can authorize, and some allow only apps officially listed in the Slack Marketplace. Workspaces can also require admin approval through a guided request interface.",
+          "fallback": "No fallback is documented. The docs advise requesting only the permissions your app absolutely needs, because admins weigh the requested permissions in their decisions."
+        },
+        {
+          "blocker": "The docs do not state any paid plan, admin role, or verified domain requirement for creating a Slack app.",
+          "fallback": "No fallback is described in the pages."
+        }
+      ],
+      "unknowns": [
+        "Does Slack require a paid plan, a specific account type, an admin role, or a verified domain to create a Slack app?",
+        "What is the typical set of scopes a Composio-style Slack integration should request, and exactly what does each grant?",
+        "How long does it take to get a first working connection and to reach production?",
+        "What is the exact name of the field on the OAuth & Permissions page where the callback URL is entered? The docs only say \"Redirect URL\" as a section label under OAuth & Permissions.",
+        "How long does unlisted distribution approval or activation take, if it takes any time at all?"
+      ],
+      "coverage": {
+        "documented": 20,
+        "total": 20
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/app-management/distribution/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/"
+    ],
+    "model": "minimaxai/minimax-m3.1-flash",
+    "researchedAt": "2026-12-06T21:10:58.215Z"
+  }
+}

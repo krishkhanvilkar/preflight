@@ -5,8 +5,12 @@
  */
 
 export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/";
-/** Listed as "Free of charge" on the Gemini API free tier (ai.google.dev/gemini-api/docs/pricing). */
-export const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
+/**
+ * Listed as "Free of charge" on the Gemini API free tier (ai.google.dev/gemini-api/docs/pricing).
+ * Flash Lite goes first because it answers: it finished 15 of 15 eval runs in 5 to 7 s, with 500
+ * free requests a day. See evals/runs for the scored runs behind every model choice here.
+ */
+export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 export interface LlmConfig {
   baseUrl: string;
@@ -14,6 +18,13 @@ export interface LlmConfig {
   model: string;
   /** Sent as reasoning_effort. Gemini 3 can't switch thinking off, so the default asks for little. */
   reasoningEffort: string | null;
+  /**
+   * This model's share of a run when another model is next in line. Unset means the fast-model
+   * shares in pipeline.ts. A slow model that gets the fast share is cut off while still thinking.
+   */
+  timeouts?: { plan: number; write: number };
+  /** A slower, more thorough model: after a fast model's draft, it writes the guide again. */
+  deep?: boolean;
 }
 
 type Env = Record<string, string | undefined>;
@@ -29,6 +40,75 @@ export function llmConfigFromEnv(env: Env = process.env): LlmConfig | null {
   if (!model) return null;
   return { baseUrl, apiKey, model, reasoningEffort: env.LLM_REASONING_EFFORT?.trim() || (isGemini ? "low" : null) };
 }
+
+/**
+ * NVIDIA's hosted open models (build.nvidia.com): a free, rate-limited key, OpenAI-compatible.
+ * Nemotron 3 Ultra is the default because it was the most accurate model scored: 26 to 27 of 31
+ * hand-checked facts with none wrong, and it finished 15 of 15 runs, in 50 to 90 s. Kimi K3.1 Pro
+ * and Step 5 preview finished none in December 2026. `npm run eval` reruns that comparison.
+ */
+export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1/";
+export const NVIDIA_DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
+/** Nemotron plans in about 10 s and writes in 40 to 110 s: its share when a model is behind it. */
+export const NVIDIA_TIMEOUTS = { plan: 30_000, write: 120_000 };
+/**
+ * Tried last. The newest Flash, but in the December 2026 eval it finished 0 of 10 runs (overloaded,
+ * then its 20-a-day free quota), so it backs the others up instead of leading.
+ */
+export const GEMINI_LAST_MODEL = "gemini-3.8-flash";
+
+const list = (value: string) =>
+  value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/**
+ * Every model live research may use, in the order to try them; empty when none is configured.
+ * 1. The LLM_* model (Gemini Flash Lite): a draft in seconds.
+ * 2. NVIDIA's open models, when that key is set: slower and more accurate. They also write the
+ *    second, deeper pass after a fast draft.
+ * 3. LLM_FALLBACK_MODELS (Gemini 3.8 Flash), last.
+ * Free tiers get overloaded at different times, so a call falls through to the next model rather
+ * than failing.
+ */
+export function llmChainFromEnv(env: Env = process.env): LlmConfig[] {
+  const chain: LlmConfig[] = [];
+  const add = (config: LlmConfig) => {
+    if (!chain.some((c) => c.baseUrl === config.baseUrl && c.model === config.model)) chain.push(config);
+  };
+  const primary = llmConfigFromEnv(env);
+  if (primary) add(primary);
+  const nvidiaKey = env.NVIDIA_API_KEY?.trim();
+  if (nvidiaKey) {
+    for (const model of list(env.NVIDIA_MODELS ?? NVIDIA_DEFAULT_MODEL)) {
+      add({ baseUrl: NVIDIA_BASE_URL, apiKey: nvidiaKey, model, reasoningEffort: null, timeouts: NVIDIA_TIMEOUTS, deep: true });
+    }
+  }
+  if (primary) {
+    const isGemini = primary.baseUrl === GEMINI_BASE_URL;
+    const later = env.LLM_FALLBACK_MODELS !== undefined ? list(env.LLM_FALLBACK_MODELS) : isGemini && !env.LLM_MODEL?.trim() ? [GEMINI_LAST_MODEL] : [];
+    for (const model of later) add({ ...primary, model });
+  }
+  return chain;
+}
+
+/**
+ * Remembers which models just failed for reasons that last, so the next runs skip them for a while
+ * instead of each paying the wait. A used-up quota or a refused key lasts: those get the full
+ * cooldown. Overload and slowness pass within a minute or so, and benching the fast model longer
+ * would cost every reader the quick draft. One per server instance.
+ */
+export function createModelCooldown(cooldownMs: number, now: () => number = Date.now, briefMs = Math.min(cooldownMs, 60_000)) {
+  const until = new Map<string, number>();
+  return {
+    isCooling: (model: string) => (until.get(model) ?? 0) > now(),
+    failed: (model: string, reason = "rate_limited") =>
+      void until.set(model, now() + (reason === "rate_limited" || reason === "auth" ? cooldownMs : briefMs)),
+    answered: (model: string) => void until.delete(model),
+  };
+}
+export type ModelCooldown = ReturnType<typeof createModelCooldown>;
 
 export type LlmFailure = "auth" | "rate_limited" | "unavailable" | "rejected" | "refused" | "truncated" | "bad_json";
 
@@ -68,6 +148,8 @@ export interface JsonRequest {
   fetch?: typeof fetch;
   /** Wait before retrying a provider that is down. Tests set 0. */
   retryDelayMs?: number;
+  /** False when another model is next in line: an outage then fails at once rather than waiting. */
+  retryUnavailable?: boolean;
 }
 
 const MAX_ATTEMPTS = 3;
@@ -88,7 +170,7 @@ export async function completeJson(req: JsonRequest): Promise<unknown> {
     } catch (error) {
       if (!(error instanceof LlmError) || attempt >= MAX_ATTEMPTS) throw error;
       if (error.kind === "rejected" && mode === "schema") mode = "json";
-      else if (error.kind === "unavailable") await wait(req.retryDelayMs ?? RETRY_DELAY_MS, req.signal);
+      else if (error.kind === "unavailable" && req.retryUnavailable !== false) await wait(req.retryDelayMs ?? RETRY_DELAY_MS, req.signal);
       else throw error;
     }
   }

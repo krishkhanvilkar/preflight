@@ -1,0 +1,149 @@
+{
+  "app": "Strava",
+  "label": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "seconds": 109.047,
+  "answeredBy": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "fallbacks": [],
+  "pages": 2,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://www.strava.com/settings/api",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Authorization Callback Domain",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "domain",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "subscription",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "athlete-cap",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "strava.com"
+      ],
+      "summary": "Strava app registration requires a paid subscription, uses OAuth 2.0 with a `read` scope example, starts all apps in single-player mode, and requires a review to scale beyond 10 athletes. No API key alternative or production timelines are documented.",
+      "difficulty": "Medium",
+      "difficultyReason": "Requires a paid Strava subscription as a prerequisite; otherwise self-serve steps in the API dashboard.",
+      "developerConsoleUrl": "https://www.strava.com/settings/api",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "unknown",
+      "prerequisites": [
+        {
+          "item": "Strava subscription (paid plan)",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Register a Strava account",
+          "detail": "Go to https://www.strava.com/register and sign up. (human)",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Create a new application",
+          "detail": "Go to https://www.strava.com/settings/api and create an app. A Strava subscription is required. (human)",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Configure app settings",
+          "detail": "In the \"My API Application\" page, set the Authorization Callback Domain and view the Client ID and Client Secret. (human)",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "title": "Submit for review (to scale beyond 10 athletes)",
+          "detail": "Once 10 connected athletes are reached, submit the app for review. (human)",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "mentioned in OAuth example only; pages do not define other scopes or their granted permissions",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        },
+        {
+          "name": "unknown scopes",
+          "purpose": "full list and permission grants not documented in the provided pages",
+          "evidence": "Documented",
+          "source": "https://developers.strava.com/docs/getting-started/"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": "unknown",
+        "detail": "The guide states: \"Once your app reaches 10 connected athletes and you’re ready to scale further, please submit your app for review!\" but does not name the review, describe its process, or provide a timeline.",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "redirectUriField": {
+        "name": "Authorization Callback Domain",
+        "takes": "domain",
+        "evidence": "Documented",
+        "source": "https://developers.strava.com/docs/getting-started/"
+      },
+      "blockers": [
+        {
+          "blocker": "A Strava subscription is required to create an app; developers without one cannot proceed.",
+          "fallback": "unknown (no API key alternative or other bypass described in the pages)"
+        },
+        {
+          "blocker": "All new apps start in single-player mode; only the developer's own Strava account can authenticate until review is completed or 10 athletes are connected.",
+          "fallback": "upgrade to connect additional athletes or submit for review"
+        }
+      ],
+      "unknowns": [
+        "Full list of Strava OAuth scopes and their permission grants.",
+        "Details of Strava's app review process, requirements, and timeline.",
+        "Whether an API key alternative exists for Strava app registration."
+      ],
+      "coverage": {
+        "documented": 9,
+        "total": 9
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.strava.com/",
+      "https://developers.strava.com/docs/getting-started/"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "researchedAt": "2026-12-06T20:51:58.755Z"
+  }
+}

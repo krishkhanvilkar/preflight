@@ -1,0 +1,90 @@
+{
+  "app": "Notion",
+  "label": "chain",
+  "seconds": 44.934,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [
+    "gemini-3.5-flash-lite unavailable"
+  ],
+  "draft": null,
+  "pages": 1,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-field",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "install-scope",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "notion.com"
+      ],
+      "summary": "The page is a marketplace listing of existing Notion integrations and connections. It does not contain developer documentation for creating a custom OAuth app, registering redirect URIs, scopes, review processes, or timelines.",
+      "difficulty": "Medium",
+      "difficultyReason": "The page suggests Notion partners with select companies for integrations, implying a partner or review gate, but no self-serve flow is documented here.",
+      "developerConsoleUrl": null,
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": null,
+      "prerequisites": [],
+      "steps": [],
+      "scopes": [],
+      "review": {
+        "required": "unknown",
+        "name": null,
+        "detail": null,
+        "evidence": "Documented",
+        "source": "https://www.notion.com/connections"
+      },
+      "redirectUriField": {
+        "name": null,
+        "takes": "unknown",
+        "evidence": "Documented",
+        "source": "https://www.notion.com/connections"
+      },
+      "blockers": [],
+      "unknowns": [
+        "Where is the developer console to create an OAuth app?",
+        "What account type, plan, or role is required to create an integration?",
+        "What are the step-by-step instructions to register a new integration?",
+        "What is the exact field name for the redirect/callback URI in the developer console?",
+        "Which OAuth scopes are available and what does each grant?",
+        "Is there a review, verification, or marketplace approval process before external users can connect? What is it called and how long does it take?",
+        "What limited mode exists for new apps (developer-only, test users, user cap)?",
+        "How long does it take to get a first working connection and to reach production?",
+        "Are there plan gates, partner program requirements, or sales contacts that block a developer? Is there an API key fallback?"
+      ],
+      "coverage": {
+        "documented": 2,
+        "total": 2
+      }
+    },
+    "retrievedUrls": [
+      "https://www.notion.com/connections"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-07T14:18:51.845Z"
+  }
+}
