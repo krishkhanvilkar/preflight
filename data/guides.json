@@ -1,3 +1,205 @@
 {
-  "guides": {}
+  "guides": {
+    "azure_devops": {
+      "researchedOn": "2026-12-07",
+      "result": {
+        "guide": {
+          "officialDomains": [
+            "microsoft.com"
+          ],
+          "summary": "Azure DevOps now uses Microsoft Entra ID OAuth (formerly Azure AD) for new application registrations. The legacy Azure DevOps OAuth is deprecated and no longer accepts new registrations as of April 2025. Developers register an app in the Microsoft Entra admin center, configure redirect URIs, add Azure DevOps API permissions (scopes), and optionally enable the app for users. No separate Azure DevOps-specific console or review is required beyond standard Microsoft identity platform consent flows.",
+          "difficulty": "Easy",
+          "difficultyReason": "Self-serve in the Microsoft Entra admin center; requires an Azure subscription (free tier works) and at least Application Developer role. No partner program, sales contact, or paid plan gate for basic app registration.",
+          "developerConsoleUrl": "https://entra.microsoft.com/",
+          "timeToFirstConnection": null,
+          "timeToProduction": null,
+          "productionWaitingOn": "Admin consent for high-privilege scopes; enabling \"Visible to users\" in Enterprise apps for multi-user access.",
+          "prerequisites": [
+            {
+              "item": "Azure account with active subscription (free tier available)",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            },
+            {
+              "item": "Account must have at least Application Developer role in the tenant",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            },
+            {
+              "item": "A workforce or external Microsoft Entra tenant (Default Directory works)",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Sign in to Microsoft Entra admin center",
+              "detail": "Go to https://entra.microsoft.com/ and sign in as at least an Application Developer. Switch to the target tenant if you have access to multiple.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            },
+            {
+              "title": "Create app registration",
+              "detail": "Navigate to Entra ID > App registrations > New registration. Enter a display name, choose supported account types (Single tenant, Multiple Entra ID tenants, or Personal accounts), and select Register.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            },
+            {
+              "title": "Record Application (client) ID",
+              "detail": "After registration, copy the Application (client) ID from the Overview page. This is used as the client_id in OAuth requests.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            },
+            {
+              "title": "Add redirect URI",
+              "detail": "In the app registration, add a redirect URI matching the callback URL (e.g., https://backend.composio.dev/api/v3/toolkits/auth/callback). For SPAs, set the redirect URI type to \"spa\" in the manifest.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+            },
+            {
+              "title": "Add client secret or certificate",
+              "detail": "Under Certificates & secrets, create a new client secret (with expiration) or upload a certificate for confidential client authentication.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/certificate-credentials"
+            },
+            {
+              "title": "Add Azure DevOps API permissions",
+              "detail": "Under API permissions, add delegated permissions for Azure DevOps (resource ID: 499b84ac-1321-427f-aa17-267ca6975798). Select the scopes your integration needs (e.g., vso.code, vso.build, vso.project).",
+              "actor": "human",
+              "evidence": "Inferred"
+            },
+            {
+              "title": "Grant admin consent (if required)",
+              "detail": "For high-privilege scopes or external tenants, an admin must grant consent for the organization. Use \"Grant admin consent for <tenant>\" in the API permissions blade.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/permissions-consent-overview"
+            },
+            {
+              "title": "Enable app for users (optional)",
+              "detail": "New apps are hidden by default. To let users see the app in My Apps, go to Entra ID > Enterprise apps > select the app > Properties > set \"Visible to users?\" to Yes.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app"
+            }
+          ],
+          "scopes": [
+            {
+              "name": "vso.code",
+              "purpose": "Read source code and metadata about commits, changesets, branches, and version control artifacts. Includes code search and service hook notifications.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.code_write",
+              "purpose": "Read, update, and delete source code; create and manage pull requests and code reviews; receive version control event notifications.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.build",
+              "purpose": "Access build artifacts, results, definitions, requests; receive build event notifications via service hooks.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.build_execute",
+              "purpose": "All vso.build permissions plus queue builds, update build properties.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.project",
+              "purpose": "Read projects and teams.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.release",
+              "purpose": "Read release artifacts, definitions, and environments.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.release_execute",
+              "purpose": "Read, write, and execute releases.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.graph",
+              "purpose": "Read user, group, scope, and group membership information.",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            },
+            {
+              "name": "vso.profile",
+              "purpose": "Basic profile access (often required as a base scope).",
+              "evidence": "Documented",
+              "source": "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops"
+            }
+          ],
+          "review": {
+            "required": "unknown",
+            "name": "None documented for Azure DevOps scopes",
+            "detail": "No Azure DevOps–specific review, verification, or marketplace approval is mentioned. Standard Microsoft identity platform consent applies: users consent for delegated scopes; admins consent for high-privilege or application permissions. Publisher verification exists but is not covered in these pages.",
+            "evidence": "Inferred"
+          },
+          "redirectUriField": {
+            "name": null,
+            "takes": "url",
+            "evidence": "Documented",
+            "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow"
+          },
+          "blockers": [
+            {
+              "blocker": "Azure DevOps OAuth (legacy) is deprecated and no longer accepts new registrations as of April 2025.",
+              "fallback": "Use Microsoft Entra ID OAuth instead; it is the recommended and actively supported path for new apps."
+            },
+            {
+              "blocker": "Microsoft Entra ID OAuth does not natively support Microsoft Account (MSA) users (personal Outlook/Xbox accounts) for the Azure DevOps resource.",
+              "fallback": "Azure DevOps OAuth apps remain the only option for MSA users, but new registrations are blocked. Microsoft is working on native MSA support for Entra OAuth. For MSA scenarios, consider PATs as a temporary workaround."
+            },
+            {
+              "blocker": "High-privilege scopes require administrator consent for the organization.",
+              "fallback": "Request only least-privilege scopes, or have a tenant admin grant consent via the API permissions blade."
+            },
+            {
+              "blocker": "Global PATs are being retired (stop working January 27, 2027).",
+              "fallback": "Migrate to organization-scoped PATs or, preferably, Microsoft Entra OAuth for applications."
+            }
+          ],
+          "unknowns": [
+            "What is the exact label of the redirect URI field in the Microsoft Entra admin center (e.g., \"Redirect URIs\", \"Authorization Callback URLs\")?",
+            "Does Microsoft require publisher verification or any formal review before a multi-tenant Entra app can be used by external organizations for Azure DevOps scopes?",
+            "What are the typical scope combinations for common integration patterns (CI/CD, work-item tracking, repo automation)?",
+            "Is there a documented timeline or SLA for Microsoft Entra ID OAuth to gain native MSA (personal account) support for Azure DevOps?"
+          ],
+          "coverage": {
+            "documented": 20,
+            "total": 22
+          }
+        },
+        "retrievedUrls": [
+          "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+          "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth?view=azure-devops",
+          "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+          "https://azure.microsoft.com/en-us/products/devops/",
+          "https://learn.microsoft.com/en-us/entra/identity-platform/certificate-credentials",
+          "https://learn.microsoft.com/en-us/entra/identity-platform/permissions-consent-overview",
+          "https://learn.microsoft.com/en-us/entra/identity-platform/scenario-token-exchange-saml-oauth",
+          "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/entra-oauth?view=azure-devops",
+          "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/azure-devops-oauth?view=azure-devops",
+          "https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate?view=azure-devops"
+        ],
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "researchedAt": "2026-12-07T15:43:08.202Z"
+      }
+    }
+  }
 }
