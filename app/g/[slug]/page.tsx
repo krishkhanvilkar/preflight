@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getToolkit, syncedDate, toolkits } from "@/lib/catalog/load.ts";
 import type { CatalogToolkit } from "@/lib/catalog/types.ts";
-import { computeVerdict } from "@/lib/verdict.ts";
+import { computeVerdict, RESEARCH_KINDS } from "@/lib/verdict.ts";
 import { resolveApp } from "@/lib/resolve.ts";
 import { guideAsMarkdown, setupSteps } from "@/lib/steps.ts";
 import { CALLBACK, DOCS, toolkitDocsUrl } from "@/lib/composio.ts";
@@ -42,8 +42,6 @@ Which step or line is wrong:
 What the vendor's console or docs show instead (a link helps):
 `,
   })}`;
-/** Verdicts where the vendor side still has work Composio data can't describe. */
-const RESEARCH_KINDS = new Set(["register_app", "ship_on_managed", "machine_to_machine", "unknown"]);
 
 function relatedTo(t: CatalogToolkit): CatalogToolkit[] {
   const r = resolveApp(t.name, toolkits);

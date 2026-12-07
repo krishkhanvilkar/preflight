@@ -11,6 +11,9 @@ export type VerdictKind =
   | "no_oauth"
   | "unknown";
 
+/** Verdicts where the vendor side still has work Composio data can't describe, so research helps. */
+export const RESEARCH_KINDS: ReadonlySet<VerdictKind> = new Set(["register_app", "ship_on_managed", "machine_to_machine", "unknown"]);
+
 export interface Verdict {
   kind: VerdictKind;
   title: string;

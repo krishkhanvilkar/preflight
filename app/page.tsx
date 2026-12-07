@@ -2,6 +2,7 @@ import Link from "next/link";
 import { toolkits } from "@/lib/catalog/load.ts";
 import { computeSupplyStats } from "@/lib/supply.ts";
 import { computeVerdict } from "@/lib/verdict.ts";
+import { McpCommand } from "./_components/mcp-command.tsx";
 import { SearchForm } from "./_components/search-form.tsx";
 import { VerdictChip } from "./_components/verdict-strip.tsx";
 
@@ -55,6 +56,19 @@ export default function Home() {
           then a second model checks it. Every line says how it&apos;s known, and the{" "}
           <Link href="/evals" className="underline">evals</Link> show how often the guides get the hard facts right.
         </p>
+      </section>
+
+      <section aria-labelledby="agents" className="max-w-2xl space-y-4">
+        <h2 id="agents" className="text-2xl font-semibold tracking-tight">
+          Use it from your coding agent
+        </h2>
+        <p className="text-lg leading-relaxed">
+          The agent wiring up the integration can ask Preflight directly. It&apos;s an MCP server with three read-only tools:{" "}
+          <code className="font-mono text-base">check_app</code> for the verdict,{" "}
+          <code className="font-mono text-base">get_setup_guide</code> for the steps with their evidence, and{" "}
+          <code className="font-mono text-base">list_library</code> for the apps with no steps yet.
+        </p>
+        <McpCommand />
       </section>
     </div>
   );

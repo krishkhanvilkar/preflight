@@ -36,6 +36,16 @@ The directory sorts apps into two buckets, managed and bring-your-own, and DCR a
 
 Other pages: `/library` lists the 100 register-your-own apps with no steps, ranked by gap, each with its guide status (Queued, Draft, Agent-checked, Verified, Stale). `/supply` has the numbers above. `/evals` shows how the guides score against facts taken from the vendors' own docs.
 
+### From a coding agent (MCP)
+
+Preflight is also an MCP server, so the agent wiring up an integration reads the same answer the developer does. Three read-only tools: `check_app` (the verdict, from the catalog), `get_setup_guide` (Composio's steps plus any researched vendor guide, with evidence labels) and `list_library`. They answer from the catalog and stored guides, so a call costs no model time.
+
+```bash
+claude mcp add --transport http preflight https://<live site>/api/mcp
+```
+
+It is stateless JSON-RPC over the Streamable HTTP transport (`app/api/mcp/route.ts`, `lib/mcp.ts`), with no SDK dependency, 60 calls a minute per client, and tests for the handshake, each tool and bad input.
+
 ## What I learned
 
 - **The gap is narrower and deeper than the directory suggests.** 548 apps are "bring your own", but 322 of them register themselves, so the real work is 202 apps, and 182 of those have no steps anywhere on Composio.
@@ -148,7 +158,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 - Send a guide back to Draft when someone reports a problem with it (each guide page links to a prefilled issue).
 - Rank the library by Composio's own connection attempts and failures instead of tool count.
 - Read docs that render only with JavaScript, through a headless browser.
-- Serve the guides to coding agents (an MCP tool or `llms.txt`), so the agent doing the setup reads the same guide the developer does.
+- Let the MCP server start live research too, once there is a way to meter it per caller.
 
 ## Run locally
 
@@ -164,14 +174,14 @@ The catalog, verdicts, library and supply pages work with no keys. Live research
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests (Vitest), 192 tests |
+| `npm test` | Unit tests (Vitest), 215 tests |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run sync` | Re-download Composio's catalog into `data/catalog.json` |
 | `npm run eval` | Score live research against the answer keys (`--chain` for the deployed setup, `--models a,b` to compare models) |
 | `node scripts/eval-summary.ts` | Rebuild `evals/summary.json` for `/evals` |
 
-Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `lib/public-fetch.ts` (SSRF-safe fetching), `lib/research` (plan, fetch, write, compare, effort, share), `lib/eval` (scoring), `app/` (pages and the SSE route at `app/api/research`).
+Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `lib/public-fetch.ts` (SSRF-safe fetching), `lib/research` (plan, fetch, write, compare, effort, share, stored guides), `lib/mcp.ts` (MCP tools), `lib/eval` (scoring), `app/` (pages and the SSE route at `app/api/research`).
 
 ## Time spent
 
