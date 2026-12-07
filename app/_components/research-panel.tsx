@@ -41,8 +41,11 @@ function describe(e: ResearchEvent): string {
 
 const seconds = (since: number) => Math.round((Date.now() - since) / 1000);
 
+/** A guide researched ahead of time (data/guides.json), shown until the reader asks for a fresh run. */
+type Stored = { result: ResearchResult; researchedOn: string };
+
 /** Runs the research through /api/research: progress, then a fast draft, then the checked guide. */
-export function ResearchPanel({ subject, name }: { subject: Subject; name: string }) {
+export function ResearchPanel({ subject, name, stored }: { subject: Subject; name: string; stored?: Stored }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const log = useRef<ResearchEvent[]>([]);
 
@@ -116,6 +119,32 @@ export function ResearchPanel({ subject, name }: { subject: Subject; name: strin
     );
   }
 
+  if (state.status === "idle" && stored) {
+    const pages = stored.result.retrievedUrls.length;
+    return (
+      <div className="space-y-8">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyButton text={researchedGuideAsMarkdown(name, stored.result)} label="Copy as Markdown" />
+            <button
+              type="button"
+              onClick={run}
+              className="rounded-sm border border-ink px-3 py-1.5 text-sm font-medium hover:bg-ink hover:text-paper"
+            >
+              Research again
+            </button>
+          </div>
+          <p className="max-w-3xl text-sm text-muted">
+            Researched ahead of time on {stored.researchedOn} by {modelName(stored.result.model)}, from {pages}{" "}
+            {pages === 1 ? "page" : "pages"} of {name}&apos;s docs. No person has followed it on the console yet. Research
+            again to read the docs as they are today, live, in one to two minutes.
+          </p>
+        </div>
+        <ResearchedGuide name={name} research={stored.result} />
+      </div>
+    );
+  }
+
   const running = state.status === "running";
   const entries = state.status === "idle" ? [] : state.log;
   return (
@@ -141,6 +170,17 @@ export function ResearchPanel({ subject, name }: { subject: Subject; name: strin
         )}
         {state.status === "failed" && <p className="text-[var(--v-unknown)]">{state.message}</p>}
       </div>
+      {stored && (
+        <div className="space-y-4 pt-4">
+          <p className="max-w-3xl text-sm text-muted">
+            {state.status === "failed" ? "The fresh run didn't finish, so this is" : "Until the fresh run finishes, this is"} the
+            guide researched on {stored.researchedOn}.
+          </p>
+          <div className="opacity-80">
+            <ResearchedGuide name={name} research={stored.result} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { toolkits } from "@/lib/catalog/load.ts";
 import { isUserConsentOAuth } from "@/lib/catalog/schemes.ts";
-import { goalLibrary, LIBRARY_SIZE } from "@/lib/library.ts";
+import { goalLibrary, LIBRARY_SIZE, statusCounts } from "@/lib/library.ts";
+import { STALE_AFTER_DAYS, storedStatuses } from "@/lib/research/stored.ts";
 import { schemeLabel } from "@/lib/verdict.ts";
 
 export const metadata: Metadata = {
@@ -10,8 +12,17 @@ export const metadata: Metadata = {
   description: `The ${LIBRARY_SIZE} Composio toolkits where developers must register their own OAuth app and find no setup steps.`,
 };
 
-export default function LibraryPage() {
-  const rows = goalLibrary(toolkits);
+/** Statuses depend on today's date (Stale after 90 days), so they are cached for a day, not fixed at build. */
+async function guideStatuses() {
+  "use cache";
+  cacheLife("days");
+  return storedStatuses();
+}
+
+export default async function LibraryPage() {
+  const rows = goalLibrary(toolkits, await guideStatuses());
+  const counts = statusCounts(rows);
+  const ready = rows.length - counts.Queued;
   return (
     <div className="space-y-8">
       <header className="max-w-2xl space-y-3">
@@ -20,6 +31,14 @@ export default function LibraryPage() {
           Each needs a developer to register their own OAuth app, and Composio has no OAuth steps for it on the toolkit
           page or at composio.dev/auth. Ranked by tool count, which stands in for demand. Composio&apos;s usage data
           would rank them better.
+        </p>
+        <p className="leading-relaxed text-muted">
+          {ready > 0 ? `${ready} of ${rows.length} have a guide ready to read; any of the rest` : "Any of them"} can be researched
+          live from its page. A guide
+          starts as a <strong className="font-medium text-ink">Draft</strong> (one model wrote it from the vendor&apos;s docs),
+          becomes <strong className="font-medium text-ink">Agent-checked</strong> when a second model writes it again,{" "}
+          <strong className="font-medium text-ink">Verified</strong> only when a person follows it on the vendor&apos;s
+          console, and <strong className="font-medium text-ink">Stale</strong> after {STALE_AFTER_DAYS} days.
         </p>
       </header>
 

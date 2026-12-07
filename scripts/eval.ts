@@ -1,6 +1,6 @@
 /**
  * Runs the real research pipeline on every app in evals/answer-keys.json and scores each guide
- * against the hand-checked facts. Two ways to run it:
+ * against the answer-key facts. Two ways to run it:
  *
  *   node scripts/eval.ts --models gemini-3.5-flash-lite,nvidia/nemotron-3-ultra-550b-a55b
  *     Each model on its own, with 120 s per call, to compare quality and real speed.

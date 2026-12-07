@@ -44,7 +44,7 @@ export function llmConfigFromEnv(env: Env = process.env): LlmConfig | null {
 /**
  * NVIDIA's hosted open models (build.nvidia.com): a free, rate-limited key, OpenAI-compatible.
  * Nemotron 3 Ultra is the default because it was the most accurate model scored: 26 to 27 of 31
- * hand-checked facts with none wrong, and it finished 15 of 15 runs, in 50 to 90 s. Kimi K3.1 Pro
+ * answer-key facts with none wrong, and it finished 15 of 15 runs, in 50 to 90 s. Kimi K3.1 Pro
  * and Step 5 preview finished none in December 2026. `npm run eval` reruns that comparison.
  */
 export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1/";

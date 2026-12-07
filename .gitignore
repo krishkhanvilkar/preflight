@@ -42,3 +42,7 @@ next-env.d.ts
 
 # the committed template of required env vars
 !.env.example
+
+# Local agent tooling
+.claude/
+.serena/

@@ -1,5 +1,5 @@
 /**
- * Scores a researched guide against facts a person checked by hand in the vendor's docs.
+ * Scores a researched guide against answer-key facts taken from the vendor's docs.
  * A fact the guide gets right is "right"; one it leaves out or marks unknown is "missed";
  * one it states differently is "wrong". Missing is honest; wrong is the costly kind.
  */

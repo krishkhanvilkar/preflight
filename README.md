@@ -34,7 +34,15 @@ The directory sorts apps into two buckets, managed and bring-your-own, and DCR a
 4. Every line carries a tag saying how it is known. **Composio data** comes from the catalog. **Documented** means the line comes from a vendor page the agent read, and links to that page. **Inferred** means it doesn't, and **Unknown** is shown as unknown, not guessed. Time estimates carry **From the docs**, **Estimate** (with the working) or **Unknown**.
 5. **Share** gives a signed link (`/s?…`) that renders the same guide, and the signature stops anyone editing it and passing it off as Preflight's. **Copy as Markdown** gives the text for a ticket or a doc.
 
-Other pages: `/library` lists the 100 register-your-own apps with no steps, ranked by gap. `/supply` has the numbers above. `/evals` shows how the guides score against hand-checked facts.
+Other pages: `/library` lists the 100 register-your-own apps with no steps, ranked by gap, each with its guide status (Queued, Draft, Agent-checked, Verified, Stale). `/supply` has the numbers above. `/evals` shows how the guides score against facts taken from the vendors' own docs.
+
+## What I learned
+
+- **The gap is narrower and deeper than the directory suggests.** 548 apps are "bring your own", but 322 of them register themselves, so the real work is 202 apps, and 182 of those have no steps anywhere on Composio.
+- **The facts that cost a developer a day are console facts, not OAuth facts.** Strava's redirect field is called "Authorization Callback Domain" and takes a domain, not a URL. Strava apps need review past 10 connected athletes. Deel blocks app creation until a due-diligence check passes. The guide's fields (console, redirect field, review, blockers) are built around these.
+- **What gets read matters more than which model reads it.** On Deel the first guide came from one page and was useless. Following links two levels deep gave ten pages, the console path and the gate. The evals and the Deel run found nine problems, each in my own code rather than in a model.
+- **Free models fail by leaving things out, not by inventing them.** In every round in the table below, no model got a fact wrong; they differed in how much they missed and whether they finished. That is why "missed" and "wrong" are scored apart, and why a missed fact shows as Unknown instead of a guess.
+- **Name matching needs restraint.** One edit turns "Strava" (not on Composio) into "Strale" (on it), so a spelling match is offered as "Did you mean…?" and never taken as the answer. The edge-case set is in `evals/live-run.md` (`node scripts/live-run.ts`).
 
 ## How it works
 
@@ -55,7 +63,7 @@ Other pages: `/library` lists the 100 register-your-own apps with no steps, rank
    1. plan   : fast model picks the vendor's docs pages
    2. fetch  : our server reads up to 10 pages (vendor domains only, no aggregators)
    3. draft  : Gemini 3.5 Flash Lite writes the guide        ── ~6 s, shown at once
-   4. deepen : Nemotron 3 Ultra writes it again from the same pages ── ~60–90 s
+   4. deepen : Nemotron 3 Ultra writes it again from the same pages ── 1–2 min
    5. compare: field-by-field diff of draft vs final, shown to the reader
      │          (Gemini 3.8 Flash is last in the chain, used only if both fail)
      ▼
@@ -66,7 +74,7 @@ Other pages: `/library` lists the 100 register-your-own apps with no steps, rank
 
 **Facts before models.** The verdict, the redirect URL Composio expects, and whether steps exist all come from Composio's catalog, in tested code with no LLM. The model only does the part that needs reading: what the vendor's console calls things, which scopes exist, whether an app needs review.
 
-**Model choice was measured.** The model order comes from scoring seven free models against 31 hand-checked facts across Strava, Linear, Notion, Slack and Zoom, five runs each (`npm run eval`, results in `evals/runs/`, summary on `/evals`):
+**Model choice was measured.** The model order comes from scoring seven free models against 31 facts from the vendors' own docs across Strava, Linear, Notion, Slack and Zoom, five runs each (`npm run eval`, results in `evals/runs/`, summary on `/evals`):
 
 | Model | Right (of 31) | Wrong | Failed runs | Median time |
 |---|---:|---:|---:|---:|
@@ -102,7 +110,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 | Claim | How it's checked |
 |---|---|
 | Verdicts and supply numbers | Unit tests against catalog fixtures; recomputed on every `npm run sync` |
-| Guide facts | 31 hand-checked facts on 5 apps, each with a source URL (`evals/answer-keys.json`), scored right / missed / wrong |
+| Guide facts | 31 facts on 5 apps taken from the vendors' docs, each with its source URL (`evals/answer-keys.json`), scored right / missed / wrong |
 | Fetching safety (probe and docs reader) | Tests for every private IPv4 and IPv6 range, names that resolve to a private address (checked again at connect time, against DNS rebinding), and redirects to private hosts |
 | Share links | A tampered link is rejected (test) |
 
@@ -112,11 +120,35 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 - I haven't registered an OAuth app on a vendor console by following a generated guide end to end yet.
 - Free-tier limits cap research at about 50 runs a day per deployment (`RESEARCH_RUNS_PER_DAY`). Cached guides don't count.
 
+## Who does what: code, model, person
+
+| Work | Done by | Checked by |
+|---|---|---|
+| Verdict for every toolkit | Code, from Composio's catalog | Unit tests on catalog fixtures |
+| Supply numbers | Code (`npm run sync`) | Tests; recomputed on every sync |
+| Matching what was typed to a toolkit | Code | Tests, and the edge-case set in `evals/live-run.md` |
+| Choosing the docs pages | Model proposes, code scores and follows links | Tests; the page lists every URL read |
+| Reading the pages | Code (SSRF-guarded) | Tests |
+| Writing the guide | Model; a second model writes it again | The diff is shown; evals score both |
+| Evidence label on each line | Code: Documented only if the source page was read, on the vendor's domain | Tests |
+| Time and effort estimate | Code formula over the guide's steps and gates | Tests |
+| Answer keys (31 facts) | Taken from the vendors' docs with an agent's help, each with its source page | Not yet re-checked by a person |
+| Registering an app on a vendor console | Not done yet | |
+
 ## Limitations
 
 - The catalog is a snapshot from the last `npm run sync`, not live.
 - Vendors whose docs are rendered entirely by JavaScript can't be read without a headless browser, which this zero-cost setup doesn't run. The guide says how many pages it read, so a thin result is visible.
 - The research route needs up to 180 s (`maxDuration`). On Vercel that needs fluid compute, which the Hobby plan has.
+
+## Next
+
+- Research the other 94 library apps on a schedule, and research a guide again when its source pages change (hash them), not only when it turns 90 days old.
+- Follow the top ten guides on the real vendor consoles. That is the only way a guide becomes Verified.
+- Send a guide back to Draft when someone reports a problem with it (each guide page links to a prefilled issue).
+- Rank the library by Composio's own connection attempts and failures instead of tool count.
+- Read docs that render only with JavaScript, through a headless browser.
+- Serve the guides to coding agents (an MCP tool or `llms.txt`), so the agent doing the setup reads the same guide the developer does.
 
 ## Run locally
 

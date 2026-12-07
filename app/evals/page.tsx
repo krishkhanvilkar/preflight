@@ -7,7 +7,7 @@ import { modelName } from "@/lib/research/model-names.ts";
 
 export const metadata: Metadata = {
   title: "How right are the guides?",
-  description: "Every model choice in Preflight was measured: 31 facts checked by hand in five vendors' docs, and every live guide scored against them.",
+  description: "Every model choice in Preflight was measured: 31 facts taken from five vendors' own docs, and every live guide scored against them.",
 };
 
 interface Round {
@@ -40,8 +40,9 @@ export default function EvalsPage() {
       <header className="max-w-3xl space-y-4">
         <h1 className="text-5xl font-semibold tracking-tight">How right are the guides?</h1>
         <p className="text-lg leading-relaxed text-muted">
-          Every model choice here was measured, not assumed. I checked {totalFacts} facts by hand in the developer docs of{" "}
-          {summary.facts.map((k) => k.app).join(", ")}, then ran the real pipeline and scored every guide it wrote. A fact
+          Every model choice here was measured, not assumed. The answer keys hold {totalFacts} facts from the developer docs of{" "}
+          {summary.facts.map((k) => k.app).join(", ")}, each with its source page. I ran the real pipeline on those apps and scored every
+          guide it wrote. A fact
           is <strong className="font-semibold text-ink">right</strong> when it matches the docs,{" "}
           <strong className="font-semibold text-ink">missed</strong> when the guide leaves it out or says it&apos;s unknown,
           and <strong className="font-semibold text-ink">wrong</strong> when it says something else. Missed is the safe
@@ -326,7 +327,7 @@ function FactGrid({ round }: { round: Round }) {
   return (
     <div className="max-w-5xl overflow-x-auto">
       <table className="w-full border-collapse text-sm">
-        <caption className="sr-only">Each hand-checked fact and how each model did on it</caption>
+        <caption className="sr-only">Each answer-key fact and how each model did on it</caption>
         <thead>
           <tr className="border-b border-ink text-left">
             <th scope="col" className="py-2 pr-4 font-medium">

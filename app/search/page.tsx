@@ -56,7 +56,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ) : (
         <section aria-labelledby="none" className="max-w-2xl space-y-4">
           <h1 id="none" className="text-3xl font-semibold tracking-tight">
-            &ldquo;{q}&rdquo; isn&apos;t on Composio yet
+            {suggestion ? <>No toolkit is called &ldquo;{q}&rdquo;</> : <>&ldquo;{q}&rdquo; isn&apos;t on Composio yet</>}
           </h1>
           {suggestion && (
             <p className="text-lg">

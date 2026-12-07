@@ -76,7 +76,7 @@ function ProbeSummary({ result }: { result: ProbeResult }) {
     ["Checked", new Date(result.checkedAt).toUTCString()],
   ];
   return (
-    <dl className="grid max-w-3xl grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
+    <dl className="grid max-w-3xl grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-muted">{k}</dt>

@@ -14,6 +14,7 @@ import { ProbePanel } from "../../_components/probe-panel.tsx";
 import { ResearchPanel } from "../../_components/research-panel.tsx";
 import { ResearchedGuide } from "../../_components/researched-guide.tsx";
 import { readSharedResearch } from "@/lib/research/share.ts";
+import { storedGuide } from "@/lib/research/stored.ts";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ r?: string | string[] }> };
 
@@ -28,6 +29,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const REDIRECT_KINDS = new Set(["register_app", "ship_on_managed"]);
+const REPO = "https://github.com/krishkhanvilkar/preflight";
+
+/** A prefilled issue, so a wrong step comes back with what the console showed instead. */
+const reportUrl = (t: CatalogToolkit) =>
+  `${REPO}/issues/new?${new URLSearchParams({
+    title: `Problem with the ${t.name} guide`,
+    body: `Page: /g/${t.slug}
+
+Which step or line is wrong:
+
+What the vendor's console or docs show instead (a link helps):
+`,
+  })}`;
 /** Verdicts where the vendor side still has work Composio data can't describe. */
 const RESEARCH_KINDS = new Set(["register_app", "ship_on_managed", "machine_to_machine", "unknown"]);
 
@@ -46,6 +60,7 @@ export default async function GuidePage({ params, searchParams }: Props) {
   const { r } = await searchParams;
   const shared = readSharedResearch(typeof r === "string" ? r : undefined, process.env.PREFLIGHT_SHARE_SECRET);
   const sharedResearch = shared?.slug === t.slug ? shared.result : null;
+  const stored = storedGuide(t.slug);
 
   const v = computeVerdict(t);
   const steps = setupSteps(t, v);
@@ -75,7 +90,7 @@ export default async function GuidePage({ params, searchParams }: Props) {
           </div>
           <ol className="max-w-3xl space-y-7">
             {steps.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[2rem_1fr] gap-x-3">
+              <li key={s.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
                 <span className="pt-0.5 text-lg font-semibold text-muted tabular-nums">{i + 1}</span>
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-3">
@@ -130,13 +145,15 @@ export default async function GuidePage({ params, searchParams }: Props) {
             <p className="leading-relaxed text-muted">
               {sharedResearch
                 ? "Someone shared this guide. An agent wrote it from the vendor's own docs; each line says how it's known."
-                : `Composio's data covers the Composio side. An agent can read ${t.name}'s developer docs for the rest: where to register, what the redirect field is called, which scopes to ask for, and whether there's a review before production. Each line it writes says how it's known.`}
+                : stored
+                  ? `Composio's data covers the Composio side. An agent read ${t.name}'s developer docs for the rest: where to register, what the redirect field is called, which scopes to ask for, and whether there's a review before production. Each line says how it's known.`
+                  : `Composio's data covers the Composio side. An agent can read ${t.name}'s developer docs for the rest: where to register, what the redirect field is called, which scopes to ask for, and whether there's a review before production. Each line it writes says how it's known.`}
             </p>
           </div>
           {sharedResearch ? (
             <ResearchedGuide name={t.name} research={sharedResearch} />
           ) : (
-            <ResearchPanel subject={{ slug: t.slug }} name={t.name} />
+            <ResearchPanel subject={{ slug: t.slug }} name={t.name} stored={stored ?? undefined} />
           )}
         </section>
       )}
@@ -214,6 +231,10 @@ export default async function GuidePage({ params, searchParams }: Props) {
         and catalog, synced {syncedDate}. No model wrote it. For managed and custom auth, see{" "}
         <a href={DOCS.managedVsCustom} className="underline" target="_blank" rel="noreferrer">
           Composio&apos;s explainer
+        </a>
+        . Something wrong or out of date?{" "}
+        <a href={reportUrl(t)} className="underline" target="_blank" rel="noreferrer">
+          Report it
         </a>
         .
       </footer>

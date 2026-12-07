@@ -43,7 +43,7 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
     <div className="space-y-10">
       <div className="space-y-4">
         <p className="max-w-2xl text-lg leading-relaxed">{g.summary}</p>
-        <dl className="grid max-w-3xl grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
+        <dl className="grid max-w-3xl grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2">
           {facts.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted">{k}</dt>
@@ -71,7 +71,7 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
       <Block title={`Register the app in ${name}`}>
         <ol className="space-y-6">
           {g.steps.map((s, i) => (
-            <li key={`${i}-${s.title}`} className="grid grid-cols-[2rem_1fr] gap-x-3">
+            <li key={`${i}-${s.title}`} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
               <span className="pt-0.5 text-lg font-semibold text-muted tabular-nums">{i + 1}</span>
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-3">
@@ -97,7 +97,7 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
 
       {g.scopes.length > 0 && (
         <Block title="Scopes">
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
+          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2">
             {g.scopes.map((s) => (
               <div key={s.name} className="contents">
                 <dt>
@@ -204,7 +204,7 @@ function SecondPassNote({ pass, model, pages }: { pass: SecondPass; model: strin
         <p className="leading-relaxed">
           This is {draft}&apos;s fast draft. A slower, more thorough model was asked to write it again as a check, but it{" "}
           {failureWhy(pass.failure ?? "")}. In our <Link href="/evals" className="underline">evals</Link> the fast draft got fewer
-          of the hand-checked facts right, so treat its gaps with more care.
+          of the answer-key facts right, so treat its gaps with more care.
         </p>
       </Block>
     );

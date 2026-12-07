@@ -1,5 +1,5 @@
 {
-  "$comment": "Facts checked by hand against each vendor's own docs on the date given. A check is what the scorer compares; the claim is what a person reads. Patterns are case-insensitive regular expressions.",
+  "$comment": "Facts taken from each vendor's own docs on the date given, each with its source page. A check is what the scorer compares; the claim is what a person reads. Patterns are case-insensitive regular expressions.",
   "keys": [
     {
       "app": "Strava",
