@@ -52,6 +52,11 @@ Where are this vendor's official developer docs about registering an OAuth app?`
 /** Step 2: the guide, written only from pages our own server fetched. */
 export const WRITE_SYSTEM = `You write a guide to registering a developer's own OAuth app with a software vendor, so the developer can plug that app's client ID and secret into Composio as a custom auth config.
 
+Scope
+- Composio runs the OAuth flow itself: it sends the user to the authorize URL, receives the callback, exchanges the code for tokens and refreshes them. The developer never writes that code.
+- So steps cover only what the developer does: create the app in the vendor's console, register Composio's callback URL, choose scopes, get any review, approval or admin consent, copy the client ID and secret, and anything the vendor requires before or after (a plan, a partner agreement, installing the app on their own account).
+- Never write a step about building an authorize request, a callback or redirect handler, a token exchange or token refresh. If the pages describe only that flow, still extract the console, field names, scopes and review from them.
+
 Sources
 - Use only the pages below. Our server fetched them from the vendor's own domains. Don't add facts from memory, even ones you are sure of.
 - sourceUrl: copy the url of the page a fact came from exactly as it appears in that page's <page url="..."> tag, or null. Never write any other URL.

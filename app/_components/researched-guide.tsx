@@ -40,7 +40,8 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
   }
 
   return (
-    <div className="space-y-10">
+    // Model text often holds a long URL (the callback, a console path) that a phone can't fit on one line.
+    <div className="space-y-10 [overflow-wrap:anywhere]">
       <div className="space-y-4">
         <p className="max-w-2xl text-lg leading-relaxed">{g.summary}</p>
         <dl className="grid max-w-3xl grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2">
@@ -97,11 +98,12 @@ export function ResearchedGuide({ name, research }: { name: string; research: Re
 
       {g.scopes.length > 0 && (
         <Block title="Scopes">
-          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2">
+          {/* A scope name can be a whole sentence, so it never sets the column width: stacked on a phone, capped beside the purpose above that. */}
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:gap-y-2">
             {g.scopes.map((s) => (
               <div key={s.name} className="contents">
-                <dt>
-                  <code className="font-mono text-sm">{s.name}</code>
+                <dt className="mt-2 first:mt-0 sm:mt-0">
+                  <code className="font-mono text-sm break-words">{s.name}</code>
                 </dt>
                 <dd className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span>{s.purpose}</span>

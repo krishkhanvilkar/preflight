@@ -347,6 +347,270 @@
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
         "researchedAt": "2026-12-07T18:11:39.616Z"
       }
+    },
+    "canvas": {
+      "researchedOn": "2026-12-07",
+      "result": {
+        "guide": {
+          "officialDomains": [
+            "instructure.com"
+          ],
+          "summary": "Canvas OAuth apps (called \"developer keys\") are created by the institution's Canvas administrator, not by individual developers. For Canvas Cloud (hosted by Instructure), you must ask your institution's admin to create a developer key in the account settings. For self-hosted Canvas, a Site Admin creates the key in the Site Admin account. Composio handles the OAuth flow, so you only need the client ID and secret from that developer key. There is no vendor-level review or marketplace; the institution admin controls issuance. Scopes are granular per API endpoint (e.g., \"url:GET|/api/v1/courses\") and can be listed via the Scopes API. A fallback for single-user testing is manual access token generation from the user profile, but multi-user apps must use OAuth.",
+          "difficulty": "Medium",
+          "difficultyReason": "Requires an institution admin to create the developer key; not self-serve for most developers. Self-hosted instances need Site Admin access.",
+          "developerConsoleUrl": null,
+          "timeToFirstConnection": null,
+          "timeToProduction": null,
+          "productionWaitingOn": null,
+          "prerequisites": [
+            {
+              "item": "Canvas Cloud: Institution admin access (or ability to request a developer key from the admin).",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            },
+            {
+              "item": "Self-hosted Canvas: Site Admin account access.",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Determine your Canvas deployment type",
+              "detail": "Check whether you use Canvas Cloud (hosted by Instructure) or a self-hosted Canvas instance. The process differs.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            },
+            {
+              "title": "Canvas Cloud: Request a developer key from your institution admin",
+              "detail": "Developer keys are issued by the admin of the institution. Share the Composio callback URL (https://backend.composio.dev/api/v3/toolkits/auth/callback) with the admin so they can add it to the key's redirect URIs. The admin creates the key in Account Settings > Developer Keys.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            },
+            {
+              "title": "Self-hosted Canvas: Create a developer key in the Site Admin account",
+              "detail": "Log in as Site Admin, go to the Developer Keys area, add a new key, and enter the Composio callback URL as a redirect URI.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            },
+            {
+              "title": "Obtain the client ID and client secret",
+              "detail": "Once the developer key is created and enabled, copy the client ID (key) and client secret. Provide these to Composio as the custom auth config.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            },
+            {
+              "title": "Verify scopes needed for your integration",
+              "detail": "Use the Scopes API (GET /api/v1/accounts/:account_id/scopes) to list available scopes. Scopes are granular per endpoint (e.g., \"url:GET|/api/v1/courses\"). Select the scopes your integration requires when configuring the developer key or when Composio initiates the OAuth flow.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/api_token_scopes.html"
+            }
+          ],
+          "scopes": [
+            {
+              "name": "url:GET|/api/v1/courses",
+              "purpose": "Returns the list of active courses for the current user.",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/api_token_scopes.html"
+            },
+            {
+              "name": "/auth/userinfo",
+              "purpose": "Grants access to the current user's name and ID (user identity). Used during OAuth authorize step with scope parameter.",
+              "evidence": "Documented",
+              "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+            }
+          ],
+          "review": {
+            "required": "unknown",
+            "name": null,
+            "detail": "The pages do not describe any vendor-level review, verification, security assessment, or marketplace approval. Developer keys are controlled by the institution admin (Canvas Cloud) or Site Admin (self-hosted).",
+            "evidence": "Documented",
+            "source": "https://canvas.instructure.com/doc/api/file.oauth.html"
+          },
+          "redirectUriField": {
+            "name": null,
+            "takes": "unknown",
+            "evidence": "Inferred"
+          },
+          "blockers": [
+            {
+              "blocker": "Canvas Cloud requires an institution admin to create the developer key; developers cannot self-register an app.",
+              "fallback": "For single-user testing, generate a manual access token from the user profile (Approved Integrations). This token can be used as an API key in Composio's API_KEY auth scheme, but it only works for that one user and violates policy if used for multi-user apps."
+            }
+          ],
+          "unknowns": [
+            "What is the exact label of the redirect URI field in the Developer Keys UI (e.g., \"Redirect URIs\", \"Callback URLs\")?",
+            "Does the redirect URI field accept a full URL or only a domain?",
+            "What is the complete list of commonly used scopes for a typical LMS integration (courses, assignments, grades, users, enrollments)?",
+            "Is there any rate limiting or quota tied to developer keys?",
+            "Can a developer key be scoped to a sub-account rather than the whole institution?"
+          ],
+          "coverage": {
+            "documented": 10,
+            "total": 11
+          }
+        },
+        "retrievedUrls": [
+          "https://canvas.instructure.com/doc/api/",
+          "https://canvas.instructure.com/doc/api/file.oauth.html",
+          "https://canvas.instructure.com/doc/api/api_token_scopes.html"
+        ],
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "researchedAt": "2026-12-07T20:01:28.267Z"
+      }
+    },
+    "bigcommerce": {
+      "researchedOn": "2026-12-07",
+      "result": {
+        "guide": {
+          "officialDomains": [
+            "bigcommerce.com"
+          ],
+          "summary": "BigCommerce uses the Developer Portal (build.bigcommerce.com) for creating OAuth apps (app-level API accounts). You need a BigCommerce store (or sandbox store for partners) and a Developer Portal account. The app is created as a draft, configured with callback URLs and scopes, and yields a client ID and secret. Before public marketplace approval, only the developer's own store can install the app. Store-level API accounts (static access tokens) are an alternative that doesn't require the Developer Portal or app review.",
+          "difficulty": "Easy",
+          "difficultyReason": "Self-serve in the Developer Portal; no paid plan, admin role, or verified domain required. Only a store (or partner sandbox) and a Developer Portal account are needed.",
+          "developerConsoleUrl": "https://build.bigcommerce.com/",
+          "timeToFirstConnection": null,
+          "timeToProduction": null,
+          "productionWaitingOn": "Public marketplace approval (process and timeline not documented in provided pages).",
+          "prerequisites": [
+            {
+              "item": "BigCommerce store you own (or partner sandbox store)",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "item": "Developer Portal account",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Sign in to Developer Portal",
+              "detail": "Go to https://build.bigcommerce.com/ and sign in.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "title": "Create app",
+              "detail": "Click Create app, give it a name in the Set up your app dialog, then click Generate Credentials. Click Finish.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "title": "Configure callback URLs",
+              "detail": "On the App information tab under Callback URLs, enter Auth callback URL, Load callback URL, Uninstall callback URL, and optionally Remove user callback URL.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "title": "Set OAuth scopes",
+              "detail": "Click the Scopes tab and select the required scopes (e.g., Customers modify, Marketing modify, Channel Settings read-only, Channel Listings read-only, Information & Settings read-only, App Extensions manage). Click Save changes, then Confirm new scopes.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "title": "Copy client credentials",
+              "detail": "Return to the App information tab. Under Client credentials, copy the client ID and client secret.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            }
+          ],
+          "scopes": [
+            {
+              "name": "Customers modify",
+              "purpose": "Allows modifying customer data.",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "name": "Marketing modify",
+              "purpose": "Allows modifying marketing-related data.",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "name": "Channel Settings read-only",
+              "purpose": "Allows reading channel settings.",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "name": "Channel Listings read-only",
+              "purpose": "Allows reading channel listings.",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "name": "Information & Settings read-only",
+              "purpose": "Allows reading store information and settings.",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            },
+            {
+              "name": "App Extensions manage",
+              "purpose": "Allows managing app extensions.",
+              "evidence": "Documented",
+              "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+            }
+          ],
+          "review": {
+            "required": "unknown",
+            "name": "Public marketplace approval",
+            "detail": "Apps start as drafts installable only on the developer's own store. To be publicly available for additional stores to install, the app must be approved. The pages do not describe the review process, its requirements, or timeline.",
+            "evidence": "Documented",
+            "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/auth"
+          },
+          "redirectUriField": {
+            "name": "Auth callback URL",
+            "takes": "url",
+            "evidence": "Documented",
+            "source": "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start"
+          },
+          "blockers": [
+            {
+              "blocker": "App cannot be installed by stores other than the developer's own until it passes public marketplace approval.",
+              "fallback": "Use store-level API accounts (static access tokens) created in the store control panel under Settings > Store-level API accounts. These use API_KEY auth and do not require Developer Portal registration or approval."
+            }
+          ],
+          "unknowns": [
+            "What is the full list of available OAuth scopes and their detailed permissions?",
+            "What is the exact public marketplace approval process, what does it involve, and how long does it take?",
+            "Are there any plan gates, partner program requirements, or sales contacts needed for certain scopes or app types?",
+            "Does the Auth callback URL field accept only a full URL or can it accept a domain/host pattern?",
+            "What are the exact limitations of draft apps (user caps, test-user lists, etc.)?"
+          ],
+          "coverage": {
+            "documented": 15,
+            "total": 15
+          }
+        },
+        "retrievedUrls": [
+          "https://docs.bigcommerce.com/developer/docs/overview/api-fundamentals/api-accounts",
+          "https://docs.bigcommerce.com/developer/docs/overview/quick-start",
+          "https://docs.bigcommerce.com/developer/docs/integrations/getting-started",
+          "https://docs.bigcommerce.com/developer/docs/admin/getting-started",
+          "https://docs.bigcommerce.com/developer/docs/storefront/getting-started",
+          "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/auth",
+          "https://docs.bigcommerce.com/developer/docs/integrations/apps/quick-start",
+          "https://docs.bigcommerce.com/developer/docs/integrations/apps/guide/handling-callbacks",
+          "https://docs.bigcommerce.com/developer/docs/b2b-edition/getting-started/authentication",
+          "https://docs.bigcommerce.com/developer/docs/integrations/webhooks/tutorial"
+        ],
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "researchedAt": "2026-12-07T20:02:48.968Z"
+      }
     }
   }
 }

@@ -4,7 +4,7 @@
 
 Preflight answers that for every toolkit in Composio's catalog. If Composio has no setup steps for an app, an agent reads the vendor's own developer docs and writes a guide, and every line of the guide shows how it is known.
 
-Live: _not deployed yet_ · Built for the Composio APM, Integrations take-home.
+Live: **https://preflight-black.vercel.app** · Built for the Composio APM, Integrations take-home.
 
 ---
 
@@ -41,7 +41,7 @@ Other pages: `/library` lists the 100 register-your-own apps with no steps, rank
 Preflight is also an MCP server, so the agent wiring up an integration reads the same answer the developer does. Three read-only tools: `check_app` (the verdict, from the catalog), `get_setup_guide` (Composio's steps plus any researched vendor guide, with evidence labels) and `list_library`. They answer from the catalog and stored guides, so a call costs no model time.
 
 ```bash
-claude mcp add --transport http preflight https://<live site>/api/mcp
+claude mcp add --transport http preflight https://preflight-black.vercel.app/api/mcp
 ```
 
 It is stateless JSON-RPC over the Streamable HTTP transport, with no SDK dependency (`lib/mcp.ts` for the tools, `lib/mcp-http.ts` for the transport rules, `app/api/mcp/route.ts`). It speaks both eras of the protocol on one endpoint:
@@ -58,6 +58,7 @@ The `Origin` header is checked as the spec requires. Run locally, the server ans
 - **What gets read matters more than which model reads it.** On Deel the first guide came from one page and was useless. Following links two levels deep gave ten pages, the console path and the gate. The evals and the Deel run found nine problems, each in my own code rather than in a model.
 - **Free models fail by leaving things out, not by inventing them.** In every round in the table below, no model got a fact wrong; they differed in how much they missed and whether they finished. That is why "missed" and "wrong" are scored apart, and why a missed fact shows as Unknown instead of a guess.
 - **Documented is not the same as right.** A Databricks guide came back with 15 of 17 lines Documented from ten real Databricks pages, and answered the wrong question: it explained service-principal (machine-to-machine) secrets, while Composio's Databricks toolkit needs a user-consent OAuth app. Evidence labels check where a line came from, not whether it answers the developer's question, so a person reads each stored guide before it ships, and this one didn't. A later Vercel guide failed the same way: it read Vercel's Marketplace pages and concluded Vercel has no self-serve OAuth registration, when the Integrations Console issues a client ID, secret and redirect URL. Its unknowns were honest, but its verdict was wrong, so it wasn't stored either.
+- **A wrong step can come from the prompt, not the model.** Canvas and a live BigCommerce run on the deployed site both told the developer to build the OAuth callback and token exchange, which Composio does for them. Two vendors with the same mistake pointed at the prompt: it said what the client ID was for, but not who runs the flow. One added rule fixed both. BigCommerce went to 15 of 15 Documented with the console's own field name ("Auth callback URL"), and Canvas lost its three code steps.
 - **Name matching needs restraint.** One edit turns "Strava" (not on Composio) into "Strale" (on it), so a spelling match is offered as "Did you mean…?" and never taken as the answer. The edge-case set is in `evals/live-run.md` (`node scripts/live-run.ts`).
 
 ## How it works
@@ -153,7 +154,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 
 ## Limitations
 
-- Two ready-made guides ship: Azure DevOps (20 of 22 lines Documented) and Deel (15 of 15). Others were researched and held back after reading: Databricks and Vercel answered the wrong question (above), Canvas got the key fact right (the school's admin issues the keys) but spent three steps on building the OAuth flow, which Composio already does, and Lark's docs need JavaScript (below). Any library app can still be researched live from its page.
+- Four ready-made guides ship: Azure DevOps (20 of 22 lines Documented), Deel (15 of 15), BigCommerce (15 of 15) and Canvas (10 of 11). Others were researched and held back after reading: Databricks and Vercel answered the wrong question (above), and Lark's docs need JavaScript (below). Any library app can still be researched live from its page.
 - Deel's guide offers API tokens as the fallback if its due-diligence check blocks app creation. That is true on Deel's side, but Composio's Deel toolkit only takes OAuth, so the fallback doesn't help through Composio.
 - The catalog is a snapshot from the last `npm run sync`, not live.
 - Vendors whose docs are rendered entirely by JavaScript can't be read without a headless browser, which this zero-cost setup doesn't run. The guide says how many pages it read, so a thin result is visible.
@@ -183,7 +184,7 @@ The catalog, verdicts, library and supply pages work with no keys. Live research
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests (Vitest), 227 tests |
+| `npm test` | Unit tests (Vitest), 233 tests |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run sync` | Re-download Composio's catalog into `data/catalog.json` |
