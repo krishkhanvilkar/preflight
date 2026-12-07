@@ -13,16 +13,35 @@ import { isConfident, resolveApp } from "./resolve.ts";
 import { guideAsMarkdown, setupSteps } from "./steps.ts";
 import { computeVerdict, RESEARCH_KINDS } from "./verdict.ts";
 
-/** Newest first; the first one is offered when a client asks for a version we don't know. */
-export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+/**
+ * Two eras of the protocol, both served on one endpoint. Modern clients (2026-07-28 on) send the
+ * version in every request's `_meta` and never call `initialize`; legacy clients open with an
+ * `initialize` handshake. Newest first in each list.
+ */
+export const MODERN_VERSIONS = ["2026-07-28"];
+export const LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+export const SUPPORTED_VERSIONS = [...MODERN_VERSIONS, ...LEGACY_VERSIONS];
+const SERVER_INFO = { name: "preflight", title: "Preflight", version: "1.1.0" };
+const INSTRUCTIONS =
+  "Before connecting an app through Composio, call check_app to learn whether the developer must register their own OAuth app, then get_setup_guide for the steps. Lines marked Inferred or Unknown need checking on the vendor's console.";
+/** The tool list and server description change only when the catalog is synced and redeployed. */
+const CACHE_TTL_MS = 3_600_000;
 const MAX_APP_CHARS = 200;
 const DEFAULT_LIBRARY_ROWS = 20;
 
 type Id = string | number | null;
-export type Reply = { jsonrpc: "2.0"; id: Id; result: unknown } | { jsonrpc: "2.0"; id: Id; error: { code: number; message: string } };
+export type RpcError = { code: number; message: string; data?: unknown };
+export type Reply = { jsonrpc: "2.0"; id: Id; result: unknown } | { jsonrpc: "2.0"; id: Id; error: RpcError };
 
-/** JSON-RPC error codes the transport needs. */
-export const RPC = { parse: -32700, invalidRequest: -32600, methodNotFound: -32601, invalidParams: -32602 } as const;
+/** JSON-RPC error codes the transport needs, including the two the 2026-07-28 revision defines. */
+export const RPC = {
+  parse: -32700,
+  invalidRequest: -32600,
+  methodNotFound: -32601,
+  invalidParams: -32602,
+  headerMismatch: -32020,
+  unsupportedVersion: -32022,
+} as const;
 
 const APP_INPUT = {
   type: "object",
@@ -159,15 +178,42 @@ function callTool(params: unknown, origin: string) {
 function initialize(params: unknown) {
   const asked = (params as { protocolVersion?: unknown } | undefined)?.protocolVersion;
   return {
-    protocolVersion: typeof asked === "string" && PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
+    protocolVersion: typeof asked === "string" && LEGACY_VERSIONS.includes(asked) ? asked : LEGACY_VERSIONS[0],
     capabilities: { tools: { listChanged: false } },
-    serverInfo: { name: "preflight", title: "Preflight", version: "1.0.0" },
-    instructions:
-      "Before connecting an app through Composio, call check_app to learn whether the developer must register their own OAuth app, then get_setup_guide for the steps. Lines marked Inferred or Unknown need checking on the vendor's console.",
+    serverInfo: SERVER_INFO,
+    instructions: INSTRUCTIONS,
   };
 }
 
-/** One JSON-RPC message in, one reply out; null for a notification, which gets no reply. */
+/** A JSON-RPC request the transport has already checked for shape. */
+export type Request = { id: Id; method: string; params?: unknown };
+
+/**
+ * One modern (2026-07-28) request in, one reply out. There is no handshake: the version, already
+ * checked by the transport, rides on every request, and every result says it is complete and which
+ * server produced it. `ping` and `initialize` don't exist in this era, so they are unknown methods.
+ */
+export function handleModern(req: Request, origin: string): Reply {
+  const base = { resultType: "complete", _meta: { "io.modelcontextprotocol/serverInfo": SERVER_INFO } };
+  const ok = (result: object): Reply => ({ jsonrpc: "2.0", id: req.id, result: { ...result, ...base } });
+  const cacheable = { ttlMs: CACHE_TTL_MS, cacheScope: "public" };
+  switch (req.method) {
+    case "server/discover":
+      return ok({ supportedVersions: SUPPORTED_VERSIONS, capabilities: { tools: {} }, instructions: INSTRUCTIONS, ...cacheable });
+    case "tools/list":
+      return ok({ tools: TOOLS, ...cacheable });
+    case "tools/call": {
+      const result = callTool(req.params, origin);
+      return result
+        ? ok(result)
+        : { jsonrpc: "2.0", id: req.id, error: { code: RPC.invalidParams, message: `Unknown tool. Tools: ${TOOLS.map((t) => t.name).join(", ")}.` } };
+    }
+    default:
+      return { jsonrpc: "2.0", id: req.id, error: { code: RPC.methodNotFound, message: `Method not found: ${req.method}` } };
+  }
+}
+
+/** One legacy JSON-RPC message in, one reply out; null for a notification, which gets no reply. */
 export function handleMcp(message: unknown, origin: string): Reply | null {
   const m = message as { jsonrpc?: unknown; id?: unknown; method?: unknown; params?: unknown } | null;
   const id: Id = typeof m?.id === "string" || typeof m?.id === "number" ? m.id : null;

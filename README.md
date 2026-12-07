@@ -44,7 +44,12 @@ Preflight is also an MCP server, so the agent wiring up an integration reads the
 claude mcp add --transport http preflight https://<live site>/api/mcp
 ```
 
-It is stateless JSON-RPC over the Streamable HTTP transport (`app/api/mcp/route.ts`, `lib/mcp.ts`), with no SDK dependency, 60 calls a minute per client, and tests for the handshake, each tool and bad input.
+It is stateless JSON-RPC over the Streamable HTTP transport, with no SDK dependency (`lib/mcp.ts` for the tools, `lib/mcp-http.ts` for the transport rules, `app/api/mcp/route.ts`). It speaks both eras of the protocol on one endpoint:
+
+- **2026-07-28** (no handshake): `server/discover`, the version in every request's `_meta`, results marked `resultType: "complete"` with cache hints, and the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers checked against the body (a mismatch is a 400 `HeaderMismatch`, an unknown version a 400 that lists the supported ones).
+- **2025-03-26 to 2025-11-25** (`initialize` first), which is what Claude Code sent when I connected it on 8 Dec.
+
+The `Origin` header is checked as the spec requires. Run locally, the server answers only requests addressed to a loopback name from loopback pages, so a DNS-rebound page is refused whatever it claims; deployed, it refuses a malformed or opaque origin. 60 calls a minute per client, and tests for both eras, every header rule, each tool and bad input.
 
 ## What I learned
 
@@ -162,6 +167,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 - Rank the library by Composio's own connection attempts and failures instead of tool count.
 - Read docs that render only with JavaScript, through a headless browser.
 - Let the MCP server start live research too, once there is a way to meter it per caller.
+- A browser side panel that opens on a vendor's console, shows the guide's next step, points at the field it names (Deel's "Redirect URLs") and copies Composio's callback URL. Not built: a reviewer won't install an unpacked extension, and the MCP server already puts the guide where the developer works.
 
 ## Run locally
 
@@ -177,14 +183,14 @@ The catalog, verdicts, library and supply pages work with no keys. Live research
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests (Vitest), 218 tests |
+| `npm test` | Unit tests (Vitest), 227 tests |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run sync` | Re-download Composio's catalog into `data/catalog.json` |
 | `npm run eval` | Score live research against the answer keys (`--chain` for the deployed setup, `--models a,b` to compare models) |
 | `node scripts/eval-summary.ts` | Rebuild `evals/summary.json` for `/evals` |
 
-Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `lib/public-fetch.ts` (SSRF-safe fetching), `lib/research` (plan, fetch, write, compare, effort, share, stored guides), `lib/mcp.ts` (MCP tools), `lib/eval` (scoring), `app/` (pages and the SSE route at `app/api/research`).
+Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `lib/public-fetch.ts` (SSRF-safe fetching), `lib/research` (plan, fetch, write, compare, effort, share, stored guides), `lib/mcp.ts` and `lib/mcp-http.ts` (MCP server), `lib/eval` (scoring), `app/` (pages and the SSE route at `app/api/research`).
 
 ## Time spent
 

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { handleMcp, PROTOCOL_VERSIONS, RPC } from "./mcp.ts";
+import { serveMcp } from "./mcp-http.ts";
+import { handleMcp, LEGACY_VERSIONS, RPC, SUPPORTED_VERSIONS } from "./mcp.ts";
 
 const ORIGIN = "https://preflight.example";
 const call = (method: string, params?: unknown, id: number | string = 1) => handleMcp({ jsonrpc: "2.0", id, method, params }, ORIGIN);
@@ -15,7 +16,7 @@ describe("MCP handshake", () => {
   });
 
   test("offers its newest version when the client asks for one it doesn't know", () => {
-    expect(call("initialize", { protocolVersion: "1999-01-01" })).toMatchObject({ result: { protocolVersion: PROTOCOL_VERSIONS[0] } });
+    expect(call("initialize", { protocolVersion: "1999-01-01" })).toMatchObject({ result: { protocolVersion: LEGACY_VERSIONS[0] } });
   });
 
   test("answers ping, and gives no reply to a notification", () => {
@@ -92,5 +93,87 @@ describe("list_library", () => {
   test("refuses a limit outside 1 to 100", () => {
     expect(tool("list_library", { limit: 0 }).isError).toBe(true);
     expect(tool("list_library", { limit: "5" }).isError).toBe(true);
+  });
+});
+
+describe("Streamable HTTP, 2026-07-28 (no handshake)", () => {
+  const URL_ = `${ORIGIN}/api/mcp`;
+  const MODERN = "2026-07-28";
+  const modern = (method: string, params: Record<string, unknown> = {}, version = MODERN) => ({
+    jsonrpc: "2.0",
+    id: 7,
+    method,
+    params: { ...params, _meta: { "io.modelcontextprotocol/protocolVersion": version, "io.modelcontextprotocol/clientCapabilities": {} } },
+  });
+  const headers = (h: Record<string, string>) => new Headers(h);
+  const send = (msg: unknown, h: Record<string, string>, url = URL_, local = false) => serveMcp(msg, headers(h), url, { local });
+
+  test("server/discover lists every version, the tools capability and cache hints", () => {
+    const r = send(modern("server/discover"), { "mcp-protocol-version": MODERN, "mcp-method": "server/discover" });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({
+      id: 7,
+      result: { resultType: "complete", supportedVersions: SUPPORTED_VERSIONS, capabilities: { tools: {} }, cacheScope: "public", _meta: { "io.modelcontextprotocol/serverInfo": { name: "preflight" } } },
+    });
+  });
+
+  test("tools/call works with matching headers, including a Base64-encoded Mcp-Name", () => {
+    const msg = modern("tools/call", { name: "check_app", arguments: { app: "Gmail" } });
+    const plain = send(msg, { "mcp-protocol-version": MODERN, "mcp-method": "tools/call", "mcp-name": "check_app" });
+    expect(plain).toMatchObject({ status: 200, body: { result: { resultType: "complete", structuredContent: { slug: "gmail" } } } });
+    const encoded = `=?base64?${Buffer.from("check_app").toString("base64")}?=`;
+    expect(send(msg, { "mcp-protocol-version": MODERN, "mcp-method": "tools/call", "mcp-name": encoded }).status).toBe(200);
+  });
+
+  test("a missing or mismatched header is a 400 HeaderMismatch", () => {
+    const msg = modern("tools/call", { name: "check_app", arguments: { app: "Gmail" } });
+    const cases: Record<string, string>[] = [
+      { "mcp-method": "tools/call", "mcp-name": "check_app" },
+      { "mcp-protocol-version": MODERN, "mcp-name": "check_app" },
+      { "mcp-protocol-version": MODERN, "mcp-method": "tools/call", "mcp-name": "list_library" },
+      { "mcp-protocol-version": "2025-11-25", "mcp-method": "tools/call", "mcp-name": "check_app" },
+    ];
+    for (const h of cases) {
+      expect(send(msg, h)).toMatchObject({ status: 400, body: { error: { code: RPC.headerMismatch } } });
+    }
+  });
+
+  test("an unknown version is a 400 that names the supported ones", () => {
+    const r = send(modern("tools/list", {}, "2099-01-01"), { "mcp-protocol-version": "2099-01-01", "mcp-method": "tools/list" });
+    expect(r).toMatchObject({ status: 400, body: { error: { code: RPC.unsupportedVersion, data: { supported: SUPPORTED_VERSIONS, requested: "2099-01-01" } } } });
+  });
+
+  test("methods this revision removed are a 404 Method not found", () => {
+    const r = send(modern("ping"), { "mcp-protocol-version": MODERN, "mcp-method": "ping" });
+    expect(r).toMatchObject({ status: 404, body: { error: { code: RPC.methodNotFound } } });
+  });
+
+  test("a legacy client still gets the initialize handshake, and an unknown legacy version header is refused", () => {
+    expect(send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25" } }, {})).toMatchObject({ status: 200, body: { result: { protocolVersion: "2025-11-25" } } });
+    expect(send({ jsonrpc: "2.0", method: "notifications/initialized" }, { "mcp-protocol-version": "2025-11-25" })).toEqual({ status: 202, body: null });
+    expect(send({ jsonrpc: "2.0", id: 2, method: "tools/list" }, { "mcp-protocol-version": "1999-01-01" }).status).toBe(400);
+  });
+
+  test("an unknown or malformed version is named as such, even with the header missing", () => {
+    expect(send(modern("tools/list", {}, "2099-01-01"), { "mcp-method": "tools/list" })).toMatchObject({ status: 400, body: { error: { code: RPC.unsupportedVersion } } });
+    const numeric = { jsonrpc: "2.0", id: 9, method: "tools/list", params: { _meta: { "io.modelcontextprotocol/protocolVersion": 5 } } };
+    expect(send(numeric, { "mcp-method": "tools/list" })).toMatchObject({ status: 400, body: { error: { code: RPC.headerMismatch } } });
+  });
+
+  test("Origin: any well-formed web origin when deployed, only localhost pages when local", () => {
+    const list = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+    const LOCAL = "http://localhost:3000/api/mcp";
+    expect(send(list, { origin: "https://claude.ai" }).status).toBe(200);
+    expect(send(list, { origin: "null" }).status).toBe(403);
+    expect(send(list, { origin: "https://evil.example" }, LOCAL, true).status).toBe(403);
+    expect(send(list, { origin: "http://localhost:6274" }, LOCAL, true).status).toBe(200);
+    expect(send(list, { origin: "http://app.localhost." }, LOCAL, true).status).toBe(200);
+    expect(send(list, { origin: "http://[::ffff:127.0.0.1]:5173" }, LOCAL, true).status).toBe(200);
+  });
+
+  test("a local server refuses a rebound host, whatever the Origin says", () => {
+    const list = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+    expect(send(list, { origin: "http://evil.example:3000" }, "http://evil.example:3000/api/mcp", true).status).toBe(403);
+    expect(send(list, {}, "http://192.168.1.20:3000/api/mcp", true).status).toBe(403);
   });
 });
