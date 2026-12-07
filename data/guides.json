@@ -200,6 +200,153 @@
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
         "researchedAt": "2026-12-07T15:43:08.202Z"
       }
+    },
+    "deel": {
+      "researchedOn": "2026-12-07",
+      "result": {
+        "guide": {
+          "officialDomains": [
+            "deel.com"
+          ],
+          "summary": "Deel's OAuth2 apps are created in the Developer Center inside the Deel web app (app.deel.com → Settings → Developer Center → Apps). A completed Customer Due Diligence (CDD) check on the organization is required before creating OAuth apps or API tokens. The redirect URI field is labeled \"Redirect URLs\" and accepts full URLs. Scopes are selected at authorization time (e.g., contracts:read contracts:write); the docs list scope presets (Read‑only, People & HR, Payroll & finance, Full access) but do not enumerate every OAuth scope and its grant. Apps not submitted to the App Store are limited to the developer's own organization for internal testing. Submitting to the App Store triggers a review (technical, listing, UX) that typically takes 1‑2 weeks; until approved, only the developer's organization can connect. A sandbox + first API call takes ~5 minutes. The main blocker is the CDD check; if it fails, contact a Deel representative. API tokens (Organization, Personal, Worker) are the supported fallback for server‑to‑server integrations.",
+          "difficulty": "Medium",
+          "difficultyReason": "Requires a Deel account, a completed CDD check (may need Deel rep contact), and manual steps in the Developer Center. No paid plan or partner program is explicitly required for basic OAuth app creation, but App Store publication adds a multi‑day review.",
+          "developerConsoleUrl": "https://app.deel.com/",
+          "timeToFirstConnection": "5 minutes (sandbox + token + first call)",
+          "timeToProduction": "1-2 weeks (App Store review timeline)",
+          "productionWaitingOn": "App Store review (technical, listing, UX)",
+          "prerequisites": [
+            {
+              "item": "Deel account (sign up at app.deel.com)",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/quickstart"
+            },
+            {
+              "item": "Completed Customer Due Diligence (CDD) check for the organization",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/authentication"
+            },
+            {
+              "item": "Developer Center access (developer_center.manage permission) to create tokens/apps",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/authentication"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Open Developer Center → Apps",
+              "detail": "In the Deel dashboard, click the cog icon (Organization settings) → Services → Developer → Apps.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "title": "Click Create app",
+              "detail": "If no apps exist, click \"Create your first app\".",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "title": "Choose app type",
+              "detail": "Select one: Integration acting as the organization, Integration acting as each person, or Sign in with Deel. This cannot be changed later.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "title": "Fill app details",
+              "detail": "Provide App name (≤50 chars), Description (≤200 chars), optional Logo (square PNG ≥192×192), and Redirect URLs (full URLs, e.g., https://yourapp.com/callback). Click Add another for multiple.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "title": "Provide builder info (first app only)",
+              "detail": "Enter Developer name (shown as \"Built by\") and Website URL.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "title": "Save credentials",
+              "detail": "Copy Client ID, Client secret (shown once), Authorize URL, and Token URL. Store the secret securely.",
+              "actor": "human",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            }
+          ],
+          "scopes": [
+            {
+              "name": "contracts:read",
+              "purpose": "Read contract data",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "name": "contracts:write",
+              "purpose": "Create and manage contracts",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/oauth"
+            },
+            {
+              "name": "organizations:read",
+              "purpose": "Read organization data (used in sandbox quickstart)",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/quickstart"
+            },
+            {
+              "name": "Presets: Read‑only, People & HR, Payroll & finance, Full access, Custom",
+              "purpose": "Scope bundles shown when creating API tokens; OAuth scopes are requested at authorization time.",
+              "evidence": "Documented",
+              "source": "https://developer.deel.com/api/authentication"
+            }
+          ],
+          "review": {
+            "required": "yes",
+            "name": "Deel App Store review",
+            "detail": "Required only if you want your app listed on the Deel App Store for all 40,000+ customers. Review covers technical implementation (OAuth flow, token refresh, security, API usage, performance), App Store listing (branding, screenshots, description), and user experience (onboarding, documentation, support).",
+            "evidence": "Documented",
+            "source": "https://developer.deel.com/api/partners/publishing-to-app-store"
+          },
+          "redirectUriField": {
+            "name": "Redirect URLs",
+            "takes": "url",
+            "evidence": "Documented",
+            "source": "https://developer.deel.com/api/oauth"
+          },
+          "blockers": [
+            {
+              "blocker": "Customer Due Diligence (CDD) check must be completed for the organization before creating OAuth apps or API tokens. If creation fails with 403, you must contact your Deel representative.",
+              "fallback": "Use API tokens (Organization token, Personal token, or Worker API token) for server‑to‑server integrations. Tokens are created in the same Developer Center → Tokens page and do not require App Store review."
+            }
+          ],
+          "unknowns": [
+            "The exact list of all OAuth scope names and what each grants (the docs only show examples and presets for API tokens).",
+            "Whether an OAuth app that is not submitted to the App Store can be used by users outside the developer's organization without any review (the docs only state that before App Store approval the app is accessible only to the developer's organization).",
+            "The exact format the \"Redirect URLs\" field accepts (full URL vs. domain only) — the example shows a full URL but the field label is plural.",
+            "Whether there is a user‑cap or test‑user list for unverified apps (the docs only mention internal testing for the developer's organization).",
+            "How long the CDD check takes or what it entails."
+          ],
+          "coverage": {
+            "documented": 15,
+            "total": 15
+          }
+        },
+        "retrievedUrls": [
+          "https://developer.deel.com/home",
+          "https://developer.deel.com/api/quickstart",
+          "https://developer.deel.com/api/authentication",
+          "https://developer.deel.com/api/partners/getting-started",
+          "https://developer.deel.com/api/partners/publishing-to-app-store",
+          "https://developer.deel.com/api/oauth",
+          "https://developer.deel.com/api/beta/quickstart",
+          "https://developer.deel.com/api/webhooks/quickstart",
+          "https://developer.deel.com/api/deel-it/getting-started/introduction"
+        ],
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "researchedAt": "2026-12-07T18:11:39.616Z"
+      }
     }
   }
 }
