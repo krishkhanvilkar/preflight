@@ -1,6 +1,6 @@
 import { getDomain } from "tldts";
 import { AGGREGATOR_DOMAINS, labelEvidence, type LabeledGuide } from "./evidence.ts";
-import { fetchDoc, hostOf, onDomain, pickLinks, type DocPage, type FetchOptions } from "./fetch-docs.ts";
+import { fetchDoc, fetchSitemap, hostOf, onDomain, pickLinks, type DocPage, type FetchOptions } from "./fetch-docs.ts";
 import { compareGuides, type GuideComparison } from "./compare.ts";
 import { LlmError, completeJson, type JsonRequest, type LlmConfig, type ModelCooldown } from "./llm.ts";
 import { PLAN_SYSTEM, WRITE_SYSTEM, planPrompt, writePrompt, type ResearchSubject } from "./prompts.ts";
@@ -15,6 +15,10 @@ const MAX_PAGES = 10;
 const MIN_PAGES = 2;
 /** How many times links are followed: a docs hub links to the guides, which link to the OAuth page. */
 const LINK_DEPTH = 2;
+/** Hosts whose sitemaps are read, and the pages taken from them, when no suggested page is about OAuth. */
+const MAX_SITEMAP_HOSTS = 2;
+const SITEMAP_PAGES = 3;
+const isOAuthPage = (page: DocPage) => /oauth|authoriz|authent/i.test(`${new URL(page.url).pathname} ${page.title}`);
 const CHARS_PER_PAGE = 12_000;
 
 export type ResearchEvent =
@@ -317,7 +321,21 @@ async function readDocs(plan: Plan, options: FetchOptions, onEvent: RunOptions["
     }
   };
 
+  const fromSitemaps = async () => {
+    const origins = [...new Set(pages.map((p) => new URL(p.url).origin))].slice(0, MAX_SITEMAP_HOSTS);
+    const candidates = origins.flatMap((origin) => {
+      const sections = pages.map((p) => new URL(p.url)).filter((u) => u.origin === origin).map((u) => u.pathname.split("/")[1]).filter(Boolean);
+      return [`${origin}/sitemap.xml`, ...[...new Set(sections)].slice(0, 1).map((s) => `${origin}/${s}/sitemap.xml`)];
+    });
+    const listed = (await Promise.all(candidates.map((u) => fetchSitemap(u, options)))).flat();
+    const sitemap: DocPage = { url: candidates[0] ?? "", title: "", text: "", links: listed.map((url) => ({ url, text: "" })) };
+    await readAll(pickLinks([sitemap], trusted, seen, Math.min(SITEMAP_PAGES, MAX_PAGES - pages.length)), false);
+  };
+
   await readAll(plan.suggested, true);
+  // Link-following can't reach a page nothing links to. If no suggested page is about OAuth, the
+  // vendor's sitemap may list one: Infisical's OAuth-applications guide is only there.
+  if (pages.length > 0 && !pages.some(isOAuthPage)) await fromSitemaps();
   await followLinks();
   // One good page is too thin to answer every research question: the docs home links to the rest.
   if (pages.length < MIN_PAGES) {

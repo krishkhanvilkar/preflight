@@ -9,7 +9,7 @@ Live: **https://preflight-black.vercel.app** · Built for the Composio APM, Inte
 **If you have five minutes:**
 1. [`/supply`](https://preflight-black.vercel.app/supply): of 548 "bring your own" toolkits, only 202 need a developer to register an app, and 182 of those have no setup steps on Composio.
 2. [`/g/deel`](https://preflight-black.vercel.app/g/deel): a stored guide. Every line says whether it came from a vendor page (with the link), was inferred, or is unknown.
-3. [`/library`](https://preflight-black.vercel.app/library): pick an app without a guide and click **Research this app**. A draft arrives in seconds; a second model rewrites it a minute or two later and the page shows what changed.
+3. [`/library`](https://preflight-black.vercel.app/library): open an app without a guide and click **Research {app}'s developer docs**. A draft arrives in seconds; a second model rewrites it a minute or two later and the page shows what changed.
 4. [`/evals`](https://preflight-black.vercel.app/evals): 31 facts from vendor docs. The best model got 27 right and none wrong, and every miss is listed.
 
 ---
@@ -36,11 +36,11 @@ The directory sorts apps into two buckets, managed and bring-your-own, and DCR a
 
 1. Open the home page and search for an app by name, or paste its URL.
 2. **Verdict first.** Do you need your own app? The answer comes from Composio's catalog and no model is involved: managed, self-registering (DCR), machine-to-machine, register-your-own, or not OAuth.
-3. If it's register-your-own and has no steps, click **Research this app**. A fast model writes a draft from the vendor's docs in seconds. A second, larger model then writes the guide again from the same pages, and the page shows what changed between the two.
+3. If it's register-your-own and has no steps, click **Research {app}'s developer docs**. A fast model writes a draft from the vendor's docs in seconds. A second, larger model then writes the guide again from the same pages, and the page shows what changed between the two.
 4. Every line carries a tag saying how it is known. **Composio data** comes from the catalog. **Documented** means the line comes from a vendor page the agent read, and links to that page. **Inferred** means it doesn't, and **Unknown** is shown as unknown, not guessed. Time estimates carry **From the docs**, **Estimate** (with the working) or **Unknown**.
 5. **Share** gives a signed link (`/s?…`) that renders the same guide, and the signature stops anyone editing it and passing it off as Preflight's. **Copy as Markdown** gives the text for a ticket or a doc.
 
-Other pages: `/library` lists the 100 register-your-own apps with no steps, ranked by gap, each with its guide status (Queued, Draft, Agent-checked, Verified, Stale). `/supply` has the numbers above. `/evals` shows how the guides score against facts taken from the vendors' own docs.
+Other pages: `/library` lists the 100 register-your-own apps with no steps, ranked by tool count, each with its guide status (Queued, Draft, Agent-checked, Verified, Stale). `/supply` has the numbers above. `/evals` shows how the guides score against facts taken from the vendors' own docs.
 
 ### From a coding agent (MCP)
 
@@ -61,7 +61,7 @@ The `Origin` header is checked as the spec requires. Run locally, the server ans
 
 - **The gap is narrower and deeper than the directory suggests.** 548 apps are "bring your own", but 322 of them register themselves, so the real work is 202 apps, and 182 of those have no steps anywhere on Composio.
 - **The facts that cost a developer a day are console facts, not OAuth facts.** Strava's redirect field is called "Authorization Callback Domain" and takes a domain, not a URL. Strava apps need review past 10 connected athletes. Deel blocks app creation until a due-diligence check passes. The guide's fields (console, redirect field, review, blockers) are built around these.
-- **What gets read matters more than which model reads it.** On Deel the first guide came from one page and was useless. Following links two levels deep gave ten pages, the console path and the gate. The evals and the Deel run found nine problems, each in my own code rather than in a model.
+- **What gets read matters more than which model reads it.** On Deel the first guide came from one page and was useless. Following links two levels deep gave ten pages, the console path and the gate. The evals and the Deel run found nine problems, each in my own code rather than in a model. Checking the deployed site on 8 Dec found a tenth on the library's top app: Infisical's guide came back with nothing documented, because its OAuth-applications pages appear in the docs sitemap and link-following never reached them. When no suggested page is about OAuth, the reader now checks the vendor's sitemap. On the same app that took the guide from 0 of 2 lines Documented to 8 of 8, with the console path, the redirect field and the one scope.
 - **Free models mostly fail by leaving things out.** Across every eval round, one model stated one fact wrongly, twice: Flash Lite said Notion needs a review before other workspaces can connect, and Notion's docs say review "is not required". An invented gate is the costliest kind of error, because the developer waits on something that doesn't exist. That is one reason the fast draft gets replaced by a second model's version. Every other miss was an omission, which is why "missed" and "wrong" are scored apart, and why a missed fact shows as Unknown instead of a guess.
 - **Documented is not the same as right.** A Databricks guide came back with 15 of 17 lines Documented from ten real Databricks pages, and answered the wrong question: it explained service-principal (machine-to-machine) secrets, while Composio's Databricks toolkit needs a user-consent OAuth app. Evidence labels check where a line came from, not whether it answers the developer's question, so a person reads each stored guide before it ships, and this one didn't. A later Vercel guide failed the same way: it read Vercel's Marketplace pages and concluded Vercel has no self-serve OAuth registration, when the Integrations Console issues a client ID, secret and redirect URL. Its unknowns were honest, but its verdict was wrong, so it wasn't stored either.
 - **A wrong step can come from the prompt, not the model.** Canvas and a live BigCommerce run on the deployed site both told the developer to build the OAuth callback and token exchange, which Composio does for them. Two vendors with the same mistake pointed at the prompt: it said what the client ID was for, but not who runs the flow. One added rule fixed both. BigCommerce went to 15 of 15 Documented with the console's own field name ("Auth callback URL"), and Canvas lost its three code steps.
@@ -169,7 +169,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 
 ## Next
 
-- Research the other 94 library apps on a schedule, and research a guide again when its source pages change (hash them), not only when it turns 90 days old.
+- Research the other 96 library apps on a schedule, and research a guide again when its source pages change (hash them), not only when it turns 90 days old.
 - Follow the top ten guides on the real vendor consoles. That is the only way a guide becomes Verified.
 - Send a guide back to Draft when someone reports a problem with it (each guide page links to a prefilled issue).
 - Rank the library by Composio's own connection attempts and failures instead of tool count.
@@ -191,7 +191,7 @@ The catalog, verdicts, library and supply pages work with no keys. Live research
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests (Vitest), 233 tests |
+| `npm test` | Unit tests (Vitest), 237 tests |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run sync` | Re-download Composio's catalog into `data/catalog.json` |
@@ -202,10 +202,10 @@ Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `
 
 ## Time spent
 
-About 8 hours of active work from 5 to 8 December, against the 6–8 suggested. I measured it from session timestamps, counting only stretches with activity at least every five minutes.
+About 8½ hours of active work from 5 to 8 December, against the 6–8 suggested. I measured it from session timestamps, counting only stretches with activity at least every five minutes.
 
 - **About 2½ hours:** reading Composio's catalog and docs, the supply numbers, the verdict engine, the SSRF-guarded probe and the first research pipeline.
 - **About 4 hours:** the answer keys and model comparison, the draft-then-second-pass design, stored guides and the MCP server.
-- **About 1½ hours:** the 2026-07-28 MCP transport, the prompt fix that keeps guides off OAuth plumbing Composio already runs, phone layout, and checking the deployed site.
+- **About 2 hours:** the 2026-07-28 MCP transport, the prompt fix that keeps guides off OAuth plumbing Composio already runs, phone layout, checking the deployed site, and the sitemap step it called for.
 
 If I had held to 8 hours, I'd have cut the 2026 MCP transport first. The brief didn't ask for it.

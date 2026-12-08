@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fetchDoc, htmlToPage, pickLinks, type DocPage } from "./fetch-docs.ts";
+import { fetchDoc, fetchSitemap, htmlToPage, pickLinks, type DocPage } from "./fetch-docs.ts";
 
 const prose = "Register an OAuth app in the developer console. ".repeat(12);
 const html = (body: string, title = "Docs") => `<html><head><title>${title}</title><script>steal()</script></head><body>${body}</body></html>`;
@@ -89,6 +89,29 @@ describe("fetchDoc", () => {
       "https://acme.com/e": () => ok(html(`<p>${prose}</p>`)),
     });
     expect(await fetchDoc("https://acme.com/a", { fetch: impl, lookup: publicDns })).toBeNull();
+  });
+});
+
+describe("fetchSitemap", () => {
+  const xml = (locs: string[]) => `<?xml version="1.0"?><urlset>${locs.map((l) => `<url><loc> ${l} </loc></url>`).join("")}</urlset>`;
+
+  test("lists the https pages a sitemap names, once each", async () => {
+    const { impl } = fakeFetch({
+      "https://acme.com/docs/sitemap.xml": () =>
+        ok(xml(["https://acme.com/docs/oauth/apps", "https://acme.com/docs/oauth/apps", "http://acme.com/old", "https://acme.com/docs/a?x=1&amp;y=2"]), "text/xml"),
+    });
+    expect(await fetchSitemap("https://acme.com/docs/sitemap.xml", { fetch: impl, lookup: publicDns })).toEqual([
+      "https://acme.com/docs/oauth/apps",
+      "https://acme.com/docs/a?x=1&y=2",
+    ]);
+  });
+
+  test("returns nothing for an HTML page, a missing sitemap or a private host", async () => {
+    const { impl } = fakeFetch({ "https://acme.com/sitemap.xml": () => ok(html(`<p>${prose}</p>`)) });
+    const lookup = async (host: string) => (host === "internal.acme.com" ? ["10.0.0.5"] : ["93.184.216.34"]);
+    for (const url of ["https://acme.com/sitemap.xml", "https://acme.com/docs/sitemap.xml", "https://internal.acme.com/sitemap.xml"]) {
+      expect(await fetchSitemap(url, { fetch: impl, lookup }), url).toEqual([]);
+    }
   });
 });
 

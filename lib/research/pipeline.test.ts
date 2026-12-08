@@ -122,6 +122,36 @@ describe("runResearch", () => {
     expect(result.retrievedUrls).toEqual([GUIDE, "https://developers.strava.example/", START]);
   });
 
+  test("reads an OAuth page that only the sitemap lists when no suggested page is about OAuth", async () => {
+    const INTRO = "https://vault.example/docs/getting-started/introduction";
+    const APPS = "https://vault.example/docs/platform/oauth-applications/authorization-code";
+    const xml = `<urlset><url><loc>${APPS}</loc></url><url><loc>https://vault.example/docs/pricing/plans</loc></url><url><loc>https://other.example/docs/oauth</loc></url></urlset>`;
+    const routes: Record<string, () => Response> = {
+      [INTRO]: () => html(`<main><p>${prose}</p></main>`),
+      "https://vault.example/docs/sitemap.xml": () => new Response(xml, { status: 200, headers: { "content-type": "text/xml" } }),
+      [APPS]: () => html(`<main><p>Creating an OAuth application. ${prose}</p></main>`),
+    };
+    const { complete } = model({ officialDomains: ["vault.example"], docUrls: [INTRO] });
+    const result = await runResearch({
+      models: [config],
+      subject,
+      complete,
+      fetchOptions: { lookup: publicDns, fetch: (async (u: string | URL | Request) => (routes[String(u)] ?? (() => new Response("", { status: 404 })))()) as typeof fetch },
+    });
+    expect(result.retrievedUrls).toEqual([INTRO, APPS]);
+  });
+
+  test("skips the sitemap when a suggested page is already about OAuth", async () => {
+    const calls: string[] = [];
+    const { complete } = model(plan);
+    const fetchSpy = (async (input: string | URL | Request) => {
+      calls.push(String(input));
+      return fetchOptions.fetch(input);
+    }) as typeof fetch;
+    await runResearch({ models: [config], subject, complete, fetchOptions: { ...fetchOptions, fetch: fetchSpy } });
+    expect(calls.filter((u) => u.endsWith("sitemap.xml"))).toEqual([]);
+  });
+
   test("follows links two levels deep, from a hub to its guides to the OAuth page, and says when a URL lands on a page already read", async () => {
     const HUB = "https://developer.deel.example/home";
     const START = "https://developer.deel.example/api/quickstart";

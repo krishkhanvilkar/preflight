@@ -41,18 +41,51 @@ const READABLE = /^(text\/html|text\/plain|text\/markdown|application\/xhtml\+xm
  * the whole chain. Returns null for anything that isn't readable documentation.
  */
 export async function fetchDoc(url: string, options: FetchOptions = {}): Promise<DocPage | null> {
-  const first = await fetchOnce(url, options);
+  const fetched = await fetchWithRetry(url, options, READABLE);
+  if (!fetched) return null;
+  const page = /html/i.test(fetched.type) ? htmlToPage(fetched.body, fetched.url) : { title: "", text: tidy(fetched.body), links: [] };
+  if (page.text.length < MIN_TEXT_CHARS) return null;
+  return { url: fetched.url, ...page, text: page.text.slice(0, MAX_TEXT_CHARS) };
+}
+
+const SITEMAP = /^(application|text)\/xml/i;
+const MAX_SITEMAP_URLS = 5_000;
+
+/**
+ * The https page URLs a sitemap lists, through the same checks as fetchDoc. Some vendors list
+ * pages there that no docs page links to: Infisical's OAuth-applications guide is one.
+ */
+export async function fetchSitemap(url: string, options: FetchOptions = {}): Promise<string[]> {
+  const fetched = await fetchWithRetry(url, options, SITEMAP);
+  if (!fetched) return [];
+  const urls = new Set<string>();
+  for (const match of fetched.body.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)) {
+    const resolved = resolveLink(match[1].replace(/&amp;/g, "&"), fetched.url);
+    if (resolved?.startsWith("https://")) urls.add(resolved);
+    if (urls.size >= MAX_SITEMAP_URLS) break;
+  }
+  return [...urls];
+}
+
+async function fetchWithRetry(url: string, options: FetchOptions, accept: RegExp): Promise<Fetched | null> {
+  const first = await fetchOnce(url, options, accept);
   if (first !== "transient") return first;
   // A docs host that times out or answers 5xx once usually answers the next time, and one page
   // missing can leave the writer with too little to go on.
   if (options.signal?.aborted) return null;
   await new Promise((resolve) => setTimeout(resolve, options.retryDelayMs ?? RETRY_DELAY_MS));
-  const second = await fetchOnce(url, options);
+  const second = await fetchOnce(url, options, accept);
   return second === "transient" ? null : second;
 }
 
+interface Fetched {
+  url: string;
+  type: string;
+  body: string;
+}
+
 /** One attempt. "transient" means it may work on a second try: a network error, a timeout, 5xx or 429. */
-async function fetchOnce(url: string, options: FetchOptions): Promise<DocPage | null | "transient"> {
+async function fetchOnce(url: string, options: FetchOptions, accept: RegExp): Promise<Fetched | null | "transient"> {
   const doFetch = options.fetch ?? publicFetch;
   const lookup = options.lookup ?? systemLookup;
   const timeout = AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS);
@@ -82,15 +115,12 @@ async function fetchOnce(url: string, options: FetchOptions): Promise<DocPage | 
       return "transient";
     }
     const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !READABLE.test(type)) {
+    if (!res.ok || !accept.test(type)) {
       await discard(res);
       return null;
     }
     const body = await readCapped(res, MAX_BYTES);
-    if (body === null) return null;
-    const page = /html/i.test(type) ? htmlToPage(body, current) : { title: "", text: tidy(body), links: [] };
-    if (page.text.length < MIN_TEXT_CHARS) return null;
-    return { url: current, ...page, text: page.text.slice(0, MAX_TEXT_CHARS) };
+    return body === null ? null : { url: current, type, body };
   }
   return null;
 }
