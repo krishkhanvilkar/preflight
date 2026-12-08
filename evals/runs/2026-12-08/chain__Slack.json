@@ -1,0 +1,333 @@
+{
+  "app": "Slack",
+  "label": "chain",
+  "seconds": 104.407,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "draft": {
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 25.707,
+    "facts": [
+      {
+        "id": "console",
+        "said": "https://api.slack.com/apps",
+        "verdict": "right"
+      },
+      {
+        "id": "redirect-field",
+        "said": "Redirect URL",
+        "verdict": "right"
+      },
+      {
+        "id": "redirect-takes",
+        "said": "url",
+        "verdict": "right"
+      },
+      {
+        "id": "review",
+        "said": "unknown",
+        "verdict": "missed"
+      },
+      {
+        "id": "https",
+        "said": null,
+        "verdict": "missed"
+      },
+      {
+        "id": "distribution",
+        "said": null,
+        "verdict": "missed"
+      },
+      {
+        "id": "unlisted-rate-limit",
+        "said": null,
+        "verdict": "missed"
+      }
+    ]
+  },
+  "pages": 10,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://api.slack.com/apps",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "Redirect URL",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "https",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "distribution",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "unlisted-rate-limit",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "docs.slack.dev"
+      ],
+      "summary": "You create a Slack app in the App Management console at https://api.slack.com/apps. A free Slack workspace (or Developer Program sandbox) is enough to start. You configure the app's display information, OAuth redirect URLs, and bot/user scopes there. The redirect URI field is labeled \"Redirect URL\" under OAuth & Permissions and accepts full HTTPS URLs. Typical integrations request bot scopes such as channels:history, chat:write, commands, and reactions:read. Apps can be installed on the developer's own workspace immediately; distributing to other workspaces requires the app to be published to the Slack Marketplace, which triggers a Slack Security Review (automated scanning, manual testing, architecture review). No public timeline for the review is stated. Until publication, only the owning workspace (and any workspaces where the app is shared via direct install links) can install the app. Token rotation is optional but recommended. No paid plan, partner program, or sales contact is required to create or test an app.",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve in the browser; a developer can create an app, configure redirect URLs and scopes, and install to their own workspace in minutes without any approval.",
+      "developerConsoleUrl": "https://api.slack.com/apps",
+      "timeToFirstConnection": "minutes",
+      "timeToProduction": null,
+      "productionWaitingOn": "Slack Security Review for Marketplace publication; no published timeline.",
+      "prerequisites": [
+        {
+          "item": "Slack workspace (or Developer Program sandbox)",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        },
+        {
+          "item": "Slack account",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/quickstart/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the App Management console",
+          "detail": "Go to https://api.slack.com/apps and sign in with your Slack account.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Create a new app",
+          "detail": "Click \"Create New App\", choose \"From scratch\" or start from a manifest, enter an app name, and pick the workspace where you'll develop.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Configure basic information",
+          "detail": "On the Basic Information page, set the app's display name, description, icons, and background color.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/"
+        },
+        {
+          "title": "Set OAuth Redirect URL(s)",
+          "detail": "Under OAuth & Permissions, add one or more Redirect URLs (full HTTPS URLs). The field is labeled \"Redirect URL\". Your Composio callback (https://backend.composio.dev/api/v3/toolkits/auth/callback) goes here.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Choose scopes",
+          "detail": "Still in OAuth & Permissions, add the bot scopes your integration needs (e.g., channels:history, chat:write, commands, reactions:read, users:read). Optional scopes can be marked with checkboxes.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Install to your development workspace",
+          "detail": "Click \"Install to Workspace\" at the top of the OAuth & Permissions page. Approve the requested scopes. Slack returns a bot token (xoxb-) and, if requested, a user token (xoxp-).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+        },
+        {
+          "title": "Copy credentials",
+          "detail": "From Basic Information > App Credentials, copy the Client ID and Client Secret. Paste them into Composio's custom auth config.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/authentication/using-token-rotation/"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "channels:history",
+          "purpose": "Read messages in public channels",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "chat:write",
+          "purpose": "Send messages as the bot",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "commands",
+          "purpose": "Handle slash commands",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "reactions:read",
+          "purpose": "Read emoji reactions on messages",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "users:read",
+          "purpose": "Read user profile information",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "im:history",
+          "purpose": "Read messages in direct messages",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        },
+        {
+          "name": "groups:history",
+          "purpose": "Read messages in private channels",
+          "evidence": "Documented",
+          "source": "https://docs.slack.dev/reference/scopes/"
+        }
+      ],
+      "review": {
+        "required": "yes",
+        "name": "Slack Security Review",
+        "detail": "Required for publishing to the Slack Marketplace. Involves automated web and network scanning, manual verification of least-privilege scopes, manual functional testing for vulnerabilities, architecture review, and follow-up questions. You must provide a feature-complete app, architecture diagram, testing accounts, test environment with data, and a sample use case. Correspondence comes from slack-marketplace-security@salesforce.com.",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/slack-marketplace/marketplace-terms-conditions/slack-security-review/"
+      },
+      "redirectUriField": {
+        "name": "Redirect URL",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://docs.slack.dev/authentication/installing-with-oauth/"
+      },
+      "blockers": [
+        {
+          "blocker": "Marketplace publication (and thus installation by arbitrary workspaces) requires passing the Slack Security Review.",
+          "fallback": "Install the app directly on any workspace using the OAuth install link or by sharing the app's install URL; no review needed for direct installs to workspaces you control or are invited to."
+        }
+      ],
+      "unknowns": [
+        "Exact list of recommended bot scopes for a typical Composio integration (the docs list all scopes but do not prescribe a minimal set).",
+        "Whether org-wide installation requires additional admin consent beyond the Security Review.",
+        "Typical duration of the Slack Security Review (not stated in the docs).",
+        "Whether a paid Slack plan is required for any OAuth features (the pages mention some AI features need a paid plan, but not core OAuth)."
+      ],
+      "coverage": {
+        "documented": 18,
+        "total": 18
+      }
+    },
+    "retrievedUrls": [
+      "https://docs.slack.dev/quickstart/",
+      "https://docs.slack.dev/",
+      "https://docs.slack.dev/reference/scopes/",
+      "https://docs.slack.dev/changelog/2018/04/01/oauth-flow-changes-for-workspace-token-preview-apps/",
+      "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "https://docs.slack.dev/slack-marketplace/marketplace-terms-conditions/slack-security-review/",
+      "https://docs.slack.dev/authentication/",
+      "https://docs.slack.dev/authentication/tokens/",
+      "https://docs.slack.dev/authentication/using-token-rotation/",
+      "https://docs.slack.dev/reference/scopes/authorizations.read/"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-08T17:38:08.301Z",
+    "secondPass": {
+      "draftModel": "gemini-3.5-flash-lite",
+      "comparison": {
+        "changes": [
+          {
+            "field": "review",
+            "label": "App review",
+            "kind": "added",
+            "before": null,
+            "after": "yes (Slack Security Review)"
+          },
+          {
+            "field": "difficulty",
+            "label": "Difficulty",
+            "kind": "changed",
+            "before": "Medium",
+            "after": "Easy"
+          },
+          {
+            "field": "timeToFirstConnection",
+            "label": "Time to first connection",
+            "kind": "added",
+            "before": null,
+            "after": "minutes"
+          },
+          {
+            "field": "productionWaitingOn",
+            "label": "Production waits on",
+            "kind": "added",
+            "before": null,
+            "after": "Slack Security Review for Marketplace publication; no published timeline."
+          },
+          {
+            "field": "prerequisites",
+            "label": "Prerequisites",
+            "kind": "changed",
+            "before": "1",
+            "after": "2"
+          },
+          {
+            "field": "steps",
+            "label": "Steps",
+            "kind": "changed",
+            "before": "2",
+            "after": "7"
+          },
+          {
+            "field": "scopes",
+            "label": "Scopes",
+            "kind": "changed",
+            "before": "2",
+            "after": "7"
+          },
+          {
+            "field": "blockers",
+            "label": "Blockers",
+            "kind": "added",
+            "before": "none",
+            "after": "1: Marketplace publication (and thus installation by arbitrary workspaces) requires passing the Slack Security Review."
+          },
+          {
+            "field": "unknowns",
+            "label": "Open questions",
+            "kind": "changed",
+            "before": "2",
+            "after": "4"
+          },
+          {
+            "field": "coverage",
+            "label": "Lines backed by a page read",
+            "kind": "changed",
+            "before": "7 of 7",
+            "after": "18 of 18"
+          }
+        ],
+        "agreed": [
+          "Developer console",
+          "Redirect field"
+        ]
+      },
+      "failure": null
+    }
+  }
+}

@@ -62,8 +62,16 @@ const ROUNDS: Round[] = [
     id: "chain-new",
     date: "2026-12-07",
     dir: "2026-12-07",
-    title: "This deployment: fast draft, then Nemotron, 3.8 Flash last",
+    title: "Fast draft, then Nemotron, 3.8 Flash last",
     note: "The route's own chain, time limit and cooldown, after the fixes above. Google's free tier was congested during this run: Flash Lite timed out or returned 503 on all five apps (a separate check that day took 13.5 s for Linear and got a 503 on Strava), so no fast draft was shown and Nemotron wrote every guide. No run failed and no fact was wrong.",
+    labels: (l) => l === "chain",
+  },
+  {
+    id: "chain-sitemap",
+    date: "2026-12-08",
+    dir: "2026-12-08",
+    title: "This deployment: after the sitemap step",
+    note: "Re-run after the reader learned to check a vendor's sitemap when no suggested page is about OAuth (Infisical's OAuth guide is listed only there). Same total as 7 Dec, 24 of 31 with none wrong. Notion gained a fact; Zoom lost one because Nemotron ran past the time limit and the fast draft stood.",
     labels: (l) => l === "chain",
   },
 ];

@@ -1,0 +1,347 @@
+{
+  "app": "Linear",
+  "label": "chain",
+  "seconds": 132.375,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [],
+  "draft": {
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 32.507,
+    "facts": [
+      {
+        "id": "console",
+        "said": "https://linear.app/settings/api/applications/new",
+        "verdict": "right"
+      },
+      {
+        "id": "redirect-field",
+        "said": "Redirect URLs",
+        "verdict": "right"
+      },
+      {
+        "id": "redirect-takes",
+        "said": "url",
+        "verdict": "right"
+      },
+      {
+        "id": "review",
+        "said": "unknown",
+        "verdict": "right"
+      },
+      {
+        "id": "own-workspace",
+        "said": "mentioned",
+        "verdict": "right"
+      }
+    ]
+  },
+  "pages": 10,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://linear.app/settings/api/applications/new",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "unknown",
+      "verdict": "right"
+    },
+    {
+      "id": "own-workspace",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "linear.app"
+      ],
+      "summary": "You create a Linear OAuth application in the Linear settings console. The app can be private (installable only in your own workspace) or public (submitted to Linear's integration directory for other workspaces). No paid plan is required to create an OAuth app; you need a Linear account and a workspace where you have admin access. The redirect URI field is configured via the `oauth.redirect_uris` parameter (the UI label is not explicitly named in the docs). Scopes are requested at authorization time, not in the app manifest. Public distribution requires submission to Linear's integration directory; the review process and timeline are not documented. Private apps work immediately for your own workspace. Personal API keys are an alternative for personal scripts.",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve OAuth app creation via a pre-filled URL or manifest; no paid plan, partner agreement, or sales contact required for private apps. Public distribution adds a submission step with undocumented review.",
+      "developerConsoleUrl": "https://linear.app/settings/api/applications/new",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "Public distribution requires submission to Linear's integration directory; review timeline is not documented.",
+      "prerequisites": [
+        {
+          "item": "Linear account",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "item": "Workspace (recommended dedicated workspace for managing the OAuth app)",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "item": "Admin access in the workspace (required for actor=app installations)",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/agents"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the OAuth application creation page",
+          "detail": "Go to https://linear.app/settings/api/applications/new. You can pre-populate fields using URL parameters or a JSON manifest passed via the `manifest` query parameter.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Choose distribution type",
+          "detail": "Set `distribution` to `private` (default, installable only in your workspace) or `public` (installable by other workspaces after directory submission).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Fill display metadata",
+          "detail": "Provide `display.description` (max 1000 chars) and `display.iconUrl` (absolute HTTPS URL, recommended ≥256×256 px).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Set developer info",
+          "detail": "Provide `developer.name` (2–80 chars, required).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Configure OAuth settings",
+          "detail": "Set `oauth.client_name` (2–80 chars, no \"Linear\", no HTTP(S) prefix), `oauth.client_uri` (absolute HTTPS URL), `oauth.redirect_uris` (1–32 unique absolute HTTPS URLs), and `oauth.grant_types` (must include `authorization_code`; optionally `client_credentials`).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Optionally configure webhooks",
+          "detail": "Set `webhook.enabled=true`, `webhook.url` (absolute HTTPS URL, not loopback/private/linear.app), and `webhook.resourceTypes` (at least one from the supported list).",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "Submit the form",
+          "detail": "Create the application. You will receive a client ID and client secret.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-app-manifests"
+        },
+        {
+          "title": "If public, submit to Linear's integration directory",
+          "detail": "After creating a public app, submit it to Linear's integration directory to make it available to other workspaces. The review process is not detailed in the docs.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/agents"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "read",
+          "purpose": "Default scope. Read access for the user's account. Always present.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "write",
+          "purpose": "Write access for the user's account. Use more targeted scopes if only creating comments.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "issues:create",
+          "purpose": "Allows creating and updating issues, creating attachments, subscribing/unsubscribing from issues, and uploading files and images.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "comments:create",
+          "purpose": "Allows creating new issue comments and uploading files and images. Does not allow editing comments.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "timeSchedule:write",
+          "purpose": "Allows creating and modifying time schedules.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "admin",
+          "purpose": "User actor only. Grants access to admin-level endpoints. Request only when needed.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "oauth:create",
+          "purpose": "Allows creating OAuth applications.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:read",
+          "purpose": "App actor only. Allows reading customer data in the workspace.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customer:write",
+          "purpose": "App actor only. Allows writing customer data in the workspace.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:read",
+          "purpose": "App actor only. Allows reading initiative data in the workspace.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "initiative:write",
+          "purpose": "App actor only. Allows writing initiative data in the workspace.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "customView:read",
+          "purpose": "App actor only. Allows reading workspace-wide shared views (not team, project, or initiative views).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:mentionable",
+          "purpose": "App actor only. Allows users to mention the app in issues, documents, and other editor surfaces.",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        },
+        {
+          "name": "app:assignable",
+          "purpose": "App actor only. Allows users to delegate issues to the app (sets the app as delegate, not assignee).",
+          "evidence": "Documented",
+          "source": "https://linear.app/developers/oauth-2-0-authentication"
+        }
+      ],
+      "review": {
+        "required": "unknown",
+        "name": "Linear integration directory submission",
+        "detail": "Public apps (distribution=public) must be submitted to Linear's integration directory before other workspaces can install them. The review steps, criteria, and timeline are not documented.",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/agents"
+      },
+      "redirectUriField": {
+        "name": null,
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://linear.app/developers/oauth-app-manifests"
+      },
+      "blockers": [
+        {
+          "blocker": "Public distribution requires submission to Linear's integration directory with an undocumented review process.",
+          "fallback": "Use distribution=private for internal/workspace-only use; no review needed. For personal scripts, use personal API keys instead of OAuth."
+        }
+      ],
+      "unknowns": [
+        "What is the exact UI label for the redirect URI field in the Linear OAuth app creation form?",
+        "What are the steps, criteria, and timeline for the Linear integration directory review for public apps?",
+        "Does creating an OAuth app require a paid Linear plan, or is a free plan sufficient?",
+        "Are there any rate limits or quotas on the number of OAuth apps per workspace/account?",
+        "Can the redirect URI be a localhost URL for development, or must it be HTTPS?"
+      ],
+      "coverage": {
+        "documented": 27,
+        "total": 27
+      }
+    },
+    "retrievedUrls": [
+      "https://linear.app/developers",
+      "https://linear.app/developers/oauth-2-0-authentication",
+      "https://linear.app/developers/oauth-actor-authorization",
+      "https://linear.app/integrations/appreviewbot",
+      "https://linear.app/developers/oauth-app-manifests",
+      "https://linear.app/developers/agents?noRedirect=1",
+      "https://linear.app/developers/sdk",
+      "https://linear.app/developers/agents",
+      "https://linear.app/developers/graphql",
+      "https://linear.app/developers/file-storage-authentication"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-08T17:34:48.486Z",
+    "secondPass": {
+      "draftModel": "gemini-3.5-flash-lite",
+      "comparison": {
+        "changes": [
+          {
+            "field": "redirectUriField",
+            "label": "Redirect field",
+            "kind": "removed",
+            "before": "Redirect URLs, takes a url",
+            "after": null
+          },
+          {
+            "field": "productionWaitingOn",
+            "label": "Production waits on",
+            "kind": "added",
+            "before": null,
+            "after": "Public distribution requires submission to Linear's integration directory; review timeline is not documented."
+          },
+          {
+            "field": "prerequisites",
+            "label": "Prerequisites",
+            "kind": "changed",
+            "before": "1",
+            "after": "3"
+          },
+          {
+            "field": "steps",
+            "label": "Steps",
+            "kind": "changed",
+            "before": "1",
+            "after": "8"
+          },
+          {
+            "field": "blockers",
+            "label": "Blockers",
+            "kind": "added",
+            "before": "none",
+            "after": "1: Public distribution requires submission to Linear's integration directory with an undocumented review process."
+          },
+          {
+            "field": "unknowns",
+            "label": "Open questions",
+            "kind": "changed",
+            "before": "2",
+            "after": "5"
+          },
+          {
+            "field": "coverage",
+            "label": "Lines backed by a page read",
+            "kind": "changed",
+            "before": "17 of 18",
+            "after": "27 of 27"
+          }
+        ],
+        "agreed": [
+          "Developer console",
+          "Difficulty"
+        ]
+      },
+      "failure": null
+    }
+  }
+}

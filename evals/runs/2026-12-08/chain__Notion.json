@@ -1,0 +1,170 @@
+{
+  "app": "Notion",
+  "label": "chain",
+  "seconds": 95.408,
+  "answeredBy": "nvidia/nemotron-3-ultra-550b-a55b",
+  "fallbacks": [
+    "gemini-3.5-flash-lite unavailable"
+  ],
+  "draft": null,
+  "pages": 10,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://app.notion.com/developers/connections",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": "redirect URIs",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "url",
+      "verdict": "right"
+    },
+    {
+      "id": "review",
+      "said": "no",
+      "verdict": "right"
+    },
+    {
+      "id": "install-scope",
+      "said": "mentioned",
+      "verdict": "right"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "notion.com"
+      ],
+      "summary": "Notion offers three auth types: internal connections (workspace-scoped static token), personal access tokens (user-scoped static token), and OAuth integrations (scoped or public). For Composio, you need an OAuth integration. Create it in the Developer portal, choose OAuth, set redirect URIs, pick installation scope (selected workspaces or any workspace), then copy the client ID and secret from the Configuration tab. No review is required to use the OAuth flow; review is only for Marketplace listing. Scoped integrations are limited to the workspaces you pick at creation; public integrations can be installed by any workspace immediately via OAuth. Capabilities (Notion's term for scopes) are chosen on the Configuration tab. The developer must be in a workspace (workspace owner for internal connections).",
+      "difficulty": "Easy",
+      "difficultyReason": "Self-serve in the Developer portal; no paid plan, partner program, or sales contact needed. OAuth flow works immediately after creation.",
+      "developerConsoleUrl": "https://app.notion.com/developers/connections",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "review",
+      "prerequisites": [
+        {
+          "item": "Notion account in a workspace",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/authorization/overview"
+        },
+        {
+          "item": "Workspace owner role (only for internal connections; OAuth integrations need any workspace membership)",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/authorization/overview"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open the Developer portal",
+          "detail": "Go to https://app.notion.com/developers/connections and select New connection.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Name the connection",
+          "detail": "Enter a connection name.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Choose OAuth authentication",
+          "detail": "Under Authentication method, select OAuth.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Register redirect URIs",
+          "detail": "Add your redirect URIs in the OAuth configuration section. Composio's callback is https://backend.composio.dev/api/v3/toolkits/auth/callback.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Set installation scope",
+          "detail": "Choose Or select 1 or more workspaces (scoped) or Any workspace (public). This cannot be changed later.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Create the connection",
+          "detail": "Select Create connection. The current workspace becomes the development workspace and cannot be changed.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Configure capabilities",
+          "detail": "On the Configuration tab, choose the capabilities (scopes) your app needs.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        },
+        {
+          "title": "Copy client ID and secret",
+          "detail": "From the same Configuration tab, copy the OAuth client ID and OAuth client secret for use in Composio.",
+          "actor": "human",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        }
+      ],
+      "scopes": [
+        {
+          "name": "capabilities (set on Configuration tab)",
+          "purpose": "Notion uses capabilities instead of granular OAuth scopes. The exact capability names and what each grants are not listed in the provided pages.",
+          "evidence": "Documented",
+          "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+        }
+      ],
+      "review": {
+        "required": "no",
+        "name": "Marketplace listing review (optional)",
+        "detail": "Public connections must undergo a Notion security review before being listed on the Marketplace. You can create and use a public connection without listing it. Scoped OAuth integrations cannot be listed. Review takes 5-10 business days after submission.",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"
+      },
+      "redirectUriField": {
+        "name": "redirect URIs",
+        "takes": "url",
+        "evidence": "Documented",
+        "source": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"
+      },
+      "blockers": [],
+      "unknowns": [
+        "What are the exact capability names available on the Configuration tab and what permissions each grants?",
+        "Does the redirect URI field accept multiple URIs, wildcards, or only exact matches?",
+        "Are there any rate limits or quotas on OAuth integrations?",
+        "Can the development workspace be changed after creation (the docs say it cannot)?",
+        "Is there a limit on the number of redirect URIs you can register?"
+      ],
+      "coverage": {
+        "documented": 13,
+        "total": 13
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.notion.com/guides/authorization/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "https://developers.notion.com/guides/authorization/credential-security",
+      "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "https://developers.notion.com/reference/create-a-token",
+      "https://developers.notion.com/reference/refresh-a-token",
+      "https://developers.notion.com/guides/link-previews/introduction",
+      "https://developers.notion.com/guides/mcp/enterprise-managed-authorization",
+      "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/preparing-for-users"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "researchedAt": "2026-12-08T17:36:23.894Z"
+  }
+}

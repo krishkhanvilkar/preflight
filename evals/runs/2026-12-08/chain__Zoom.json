@@ -1,0 +1,178 @@
+{
+  "app": "Zoom",
+  "label": "chain",
+  "seconds": 170.007,
+  "answeredBy": "gemini-3.5-flash-lite",
+  "fallbacks": [
+    "nvidia/nemotron-3-ultra-550b-a55b timeout"
+  ],
+  "draft": {
+    "model": "gemini-3.5-flash-lite",
+    "seconds": 10.493,
+    "facts": [
+      {
+        "id": "console",
+        "said": "https://marketplace.zoom.us/",
+        "verdict": "right"
+      },
+      {
+        "id": "redirect-field",
+        "said": null,
+        "verdict": "missed"
+      },
+      {
+        "id": "redirect-takes",
+        "said": "unknown",
+        "verdict": "missed"
+      },
+      {
+        "id": "review",
+        "said": "yes",
+        "verdict": "right"
+      },
+      {
+        "id": "limited-mode",
+        "said": "mentioned",
+        "verdict": "right"
+      },
+      {
+        "id": "allow-list",
+        "said": null,
+        "verdict": "missed"
+      },
+      {
+        "id": "role",
+        "said": null,
+        "verdict": "missed"
+      }
+    ]
+  },
+  "pages": 10,
+  "error": null,
+  "facts": [
+    {
+      "id": "console",
+      "said": "https://marketplace.zoom.us/",
+      "verdict": "right"
+    },
+    {
+      "id": "redirect-field",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "redirect-takes",
+      "said": "unknown",
+      "verdict": "missed"
+    },
+    {
+      "id": "review",
+      "said": "yes",
+      "verdict": "right"
+    },
+    {
+      "id": "limited-mode",
+      "said": "mentioned",
+      "verdict": "right"
+    },
+    {
+      "id": "allow-list",
+      "said": null,
+      "verdict": "missed"
+    },
+    {
+      "id": "role",
+      "said": null,
+      "verdict": "missed"
+    }
+  ],
+  "result": {
+    "guide": {
+      "officialDomains": [
+        "zoom.us"
+      ],
+      "summary": "Create an OAuth app on the Zoom App Marketplace, configure the redirect URL, select granular scopes, and complete the app review process for public distribution or use private/beta modes for testing.",
+      "difficulty": "Hard",
+      "difficultyReason": "Requires navigating the Zoom App Marketplace, setting up granular scopes, and going through a dedicated submission, security, and compliance review process for public apps.",
+      "developerConsoleUrl": "https://marketplace.zoom.us/",
+      "timeToFirstConnection": null,
+      "timeToProduction": null,
+      "productionWaitingOn": "Passing Zoom's dedicated App Submission Review process, which includes completeness, branding, functionality, usability, and security reviews.",
+      "prerequisites": [
+        {
+          "item": "A Zoom account",
+          "evidence": "Documented",
+          "source": "https://developers.zoom.us/docs/integrations/"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create an OAuth app",
+          "detail": "Go to the Zoom App Marketplace and create a new OAuth app build flow.",
+          "actor": "human",
+          "evidence": "Inferred"
+        },
+        {
+          "title": "Add scopes",
+          "detail": "Under Scopes, click Add Scopes and select the granular scopes you'd like to use in the app.",
+          "actor": "human",
+          "evidence": "Inferred"
+        },
+        {
+          "title": "Register redirect URL",
+          "detail": "Register https://backend.composio.dev/api/v3/toolkits/auth/callback as the redirect URI in your app settings.",
+          "actor": "human",
+          "evidence": "Inferred"
+        }
+      ],
+      "scopes": [],
+      "review": {
+        "required": "yes",
+        "name": "App Submission Review",
+        "detail": "Public and unlisted apps undergo a dedicated App Submission Review process for app security, functionality, and information, split into completeness/branding, functionality/usability/compliance, and security review phases.",
+        "evidence": "Documented",
+        "source": "https://developers.zoom.us/docs/distribute/"
+      },
+      "redirectUriField": {
+        "name": null,
+        "takes": "unknown",
+        "evidence": "Inferred"
+      },
+      "blockers": [
+        {
+          "blocker": "Public distribution requires passing Zoom's App Submission Review.",
+          "fallback": "Use private apps intended for distribution within your Zoom account, or beta apps for testing with restrictions, which do not require review."
+        }
+      ],
+      "unknowns": [
+        "What is the exact label of the field where the redirect or callback URI goes in the Zoom developer console?",
+        "Which specific OAuth scopes are needed for a typical integration?",
+        "How long does a first working connection take?",
+        "How long does production approval take?"
+      ],
+      "coverage": {
+        "documented": 2,
+        "total": 6
+      }
+    },
+    "retrievedUrls": [
+      "https://developers.zoom.us/",
+      "https://developers.zoom.us/docs/integrations/",
+      "https://developers.zoom.us/docs/distribute/",
+      "https://developers.zoom.us/docs/zoom-apps/",
+      "https://developers.zoom.us/docs/internal-apps/",
+      "https://developers.zoom.us/docs/integrations/oauth/",
+      "https://developers.zoom.us/docs/video-sdk/",
+      "https://developers.zoom.us/docs/internal-apps/oauth-scopes-overview/",
+      "https://developers.zoom.us/docs/distribute/app-review-process/",
+      "https://developers.zoom.us/docs/integrations/oauth.md"
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "researchedAt": "2026-12-08T17:38:18.794Z",
+    "secondPass": {
+      "draftModel": "gemini-3.5-flash-lite",
+      "comparison": null,
+      "failure": "timeout"
+    }
+  }
+}

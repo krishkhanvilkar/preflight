@@ -118,7 +118,7 @@ These figures come from the latest round for each model; `/evals` shows every ro
 - Each model gets its own share of the time limit. The last model in the chain gets whatever time is left.
 - A docs host that stumbles (network error, 5xx, 429) gets one retry. A 404 gets none.
 
-The deployed chain, scored the same way on 7 Dec while Google's free tier was congested: **24 of 31 right, 0 wrong, 0 failed runs**. Flash Lite timed out on all five apps, so Nemotron wrote every guide and no draft was shown; that is the worst case, not the usual one. The first try of this design, before the fixes below, got 11 of 31 with two failed runs.
+The deployed chain, scored the same way on 7 Dec while Google's free tier was congested: **24 of 31 right, 0 wrong, 0 failed runs**. Flash Lite timed out on all five apps, so Nemotron wrote every guide and no draft was shown; that is the worst case, not the usual one. Run again on 8 Dec after the sitemap change: the same 24 of 31, none wrong. The first try of this design, before the fixes below, got 11 of 31 with two failed runs.
 
 The evals, and a live run on Deel (an app outside the answer keys), found nine problems in my own code. `/evals` lists each one with its fix and test. On Deel the first guide came from one page and said nothing useful. After the fixes it read ten pages and found the console path (Organization settings → Developer → Apps), the due-diligence check that blocks app creation, and the App Store review.
 

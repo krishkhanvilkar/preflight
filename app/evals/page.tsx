@@ -22,7 +22,7 @@ const rounds = summary.rounds as unknown as Round[];
 const totalFacts = summary.facts.reduce((n, k) => n + k.facts.length, 0);
 
 const laneName = (label: string) => (label === "chain" ? "Deployed chain" : modelName(label));
-const current = rounds.find((r) => r.id === "chain-new") ?? null;
+const current = rounds.find((r) => r.id === "chain-sitemap") ?? null;
 const finalists = rounds.find((r) => r.id === "models-3");
 const firstRun = rounds.find((r) => r.id === "models-1");
 const fixedRun = rounds.find((r) => r.id === "models-2");
