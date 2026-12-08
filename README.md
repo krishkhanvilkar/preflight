@@ -6,6 +6,12 @@ Preflight answers that for every toolkit in Composio's catalog. If Composio has 
 
 Live: **https://preflight-black.vercel.app** · Built for the Composio APM, Integrations take-home.
 
+**If you have five minutes:**
+1. [`/supply`](https://preflight-black.vercel.app/supply): of 548 "bring your own" toolkits, only 202 need a developer to register an app, and 182 of those have no setup steps on Composio.
+2. [`/g/deel`](https://preflight-black.vercel.app/g/deel): a stored guide. Every line says whether it came from a vendor page (with the link), was inferred, or is unknown.
+3. [`/library`](https://preflight-black.vercel.app/library): pick an app without a guide and click **Research this app**. A draft arrives in seconds; a second model rewrites it a minute or two later and the page shows what changed.
+4. [`/evals`](https://preflight-black.vercel.app/evals): 31 facts from vendor docs. The best model got 27 right and none wrong, and every miss is listed.
+
 ---
 
 ## The problem, in Composio's own numbers
@@ -56,7 +62,7 @@ The `Origin` header is checked as the spec requires. Run locally, the server ans
 - **The gap is narrower and deeper than the directory suggests.** 548 apps are "bring your own", but 322 of them register themselves, so the real work is 202 apps, and 182 of those have no steps anywhere on Composio.
 - **The facts that cost a developer a day are console facts, not OAuth facts.** Strava's redirect field is called "Authorization Callback Domain" and takes a domain, not a URL. Strava apps need review past 10 connected athletes. Deel blocks app creation until a due-diligence check passes. The guide's fields (console, redirect field, review, blockers) are built around these.
 - **What gets read matters more than which model reads it.** On Deel the first guide came from one page and was useless. Following links two levels deep gave ten pages, the console path and the gate. The evals and the Deel run found nine problems, each in my own code rather than in a model.
-- **Free models fail by leaving things out, not by inventing them.** In every round in the table below, no model got a fact wrong; they differed in how much they missed and whether they finished. That is why "missed" and "wrong" are scored apart, and why a missed fact shows as Unknown instead of a guess.
+- **Free models mostly fail by leaving things out.** Across every eval round, one model stated one fact wrongly, twice: Flash Lite said Notion needs a review before other workspaces can connect, and Notion's docs say review "is not required". An invented gate is the costliest kind of error, because the developer waits on something that doesn't exist. That is one reason the fast draft gets replaced by a second model's version. Every other miss was an omission, which is why "missed" and "wrong" are scored apart, and why a missed fact shows as Unknown instead of a guess.
 - **Documented is not the same as right.** A Databricks guide came back with 15 of 17 lines Documented from ten real Databricks pages, and answered the wrong question: it explained service-principal (machine-to-machine) secrets, while Composio's Databricks toolkit needs a user-consent OAuth app. Evidence labels check where a line came from, not whether it answers the developer's question, so a person reads each stored guide before it ships, and this one didn't. A later Vercel guide failed the same way: it read Vercel's Marketplace pages and concluded Vercel has no self-serve OAuth registration, when the Integrations Console issues a client ID, secret and redirect URL. Its unknowns were honest, but its verdict was wrong, so it wasn't stored either.
 - **A wrong step can come from the prompt, not the model.** Canvas and a live BigCommerce run on the deployed site both told the developer to build the OAuth callback and token exchange, which Composio does for them. Two vendors with the same mistake pointed at the prompt: it said what the client ID was for, but not who runs the flow. One added rule fixed both. BigCommerce went to 15 of 15 Documented with the console's own field name ("Auth callback URL"), and Canvas lost its three code steps.
 - **Name matching needs restraint.** One edit turns "Strava" (not on Composio) into "Strale" (on it), so a spelling match is offered as "Did you mean…?" and never taken as the answer. The edge-case set is in `evals/live-run.md` (`node scripts/live-run.ts`).
@@ -196,10 +202,10 @@ Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `
 
 ## Time spent
 
-About 9½ hours of active work from 5 to 8 December, against the 6–8 suggested. I measured it from session timestamps and didn't count gaps longer than 10 minutes.
+About 8 hours of active work from 5 to 8 December, against the 6–8 suggested. I measured it from session timestamps, counting only stretches with activity at least every five minutes.
 
-- **About 3 hours:** reading Composio's catalog and docs, the supply numbers, the verdict engine, the SSRF-guarded probe and the first research pipeline.
-- **About 5 hours:** the answer keys and model comparison, the draft-then-second-pass design, stored guides and the MCP server.
+- **About 2½ hours:** reading Composio's catalog and docs, the supply numbers, the verdict engine, the SSRF-guarded probe and the first research pipeline.
+- **About 4 hours:** the answer keys and model comparison, the draft-then-second-pass design, stored guides and the MCP server.
 - **About 1½ hours:** the 2026-07-28 MCP transport, the prompt fix that keeps guides off OAuth plumbing Composio already runs, phone layout, and checking the deployed site.
 
 If I had held to 8 hours, I'd have cut the 2026 MCP transport first. The brief didn't ask for it.
