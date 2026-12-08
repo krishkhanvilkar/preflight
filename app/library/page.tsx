@@ -1,23 +1,16 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { toolkits } from "@/lib/catalog/load.ts";
 import { isUserConsentOAuth } from "@/lib/catalog/schemes.ts";
 import { goalLibrary, LIBRARY_SIZE, statusCounts } from "@/lib/library.ts";
-import { STALE_AFTER_DAYS, storedStatuses } from "@/lib/research/stored.ts";
+import { guideStatuses } from "@/lib/research/guide-statuses.ts";
+import { STALE_AFTER_DAYS } from "@/lib/research/stored.ts";
 import { schemeLabel } from "@/lib/verdict.ts";
 
 export const metadata: Metadata = {
   title: "Library",
   description: `The ${LIBRARY_SIZE} Composio toolkits where developers must register their own OAuth app and find no setup steps.`,
 };
-
-/** Statuses depend on today's date (Stale after 90 days), so they are cached for a day, not fixed at build. */
-async function guideStatuses() {
-  "use cache";
-  cacheLife("days");
-  return storedStatuses();
-}
 
 export default async function LibraryPage() {
   const rows = goalLibrary(toolkits, await guideStatuses());

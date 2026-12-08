@@ -3,6 +3,7 @@ import Link from "next/link";
 import { syncedDate, toolkits } from "@/lib/catalog/load.ts";
 import { computeSupplyStats } from "@/lib/supply.ts";
 import { goalLibrary, STATUSES, statusCounts } from "@/lib/library.ts";
+import { guideStatuses } from "@/lib/research/guide-statuses.ts";
 
 export const metadata: Metadata = {
   title: "Supply",
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
 
 const pct = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
 
-export default function SupplyPage() {
+export default async function SupplyPage() {
   const s = computeSupplyStats(toolkits);
-  const pipeline = statusCounts(goalLibrary(toolkits));
+  const pipeline = statusCounts(goalLibrary(toolkits, await guideStatuses()));
   const segments = [
     { kind: "ship_on_managed", label: "Composio's OAuth app", value: s.managed },
     { kind: "nothing_to_register", label: "Registers itself (DCR)", value: s.bringYourOwnBreakdown.nothing_to_register },
@@ -79,8 +80,8 @@ export default function SupplyPage() {
         </h2>
         <p className="leading-relaxed">
           Guides for the <Link href="/library" className="underline">library&apos;s 100 apps</Link>, by stage. A guide
-          moves forward only with evidence: an agent check against official docs, then a real setup that reaches an
-          Active connection.
+          moves forward only with evidence: a second model writes it again from the same vendor pages, then a person
+          follows it on the vendor&apos;s console to an Active connection.
         </p>
         <ol className="flex flex-wrap gap-x-8 gap-y-3">
           {STATUSES.map((status) => (
