@@ -128,13 +128,14 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 |---|---|
 | Verdicts and supply numbers | Unit tests against catalog fixtures; recomputed on every `npm run sync` |
 | Guide facts | 31 facts on 5 apps taken from the vendors' docs, each with its source URL (`evals/answer-keys.json`), scored right / missed / wrong |
+| The answer keys themselves | On 8 Dec, five facts (one per app) were checked again against the live source pages. All five still hold; the Slack one was narrowed to apps created after 29 May 2025, as the changelog says |
 | Fetching safety (probe and docs reader) | Tests for every private IPv4 and IPv6 range, names that resolve to a private address (checked again at connect time, against DNS rebinding), and redirects to private hosts |
 | Share links | A tampered link is rejected (test) |
 
 **What remains uncertain:**
 - The eval has 5 apps and 31 facts. It is enough to rank models and catch regressions, not to promise accuracy on all 182 apps.
 - A single run can be worse than the draft: on one Strava run the draft got 7/7 and the second pass 6/7. The page shows the diff so a reader can see this happen.
-- I haven't registered an OAuth app on a vendor console by following a generated guide end to end yet.
+- I haven't registered an OAuth app on a vendor console by following a generated guide end to end yet. Vercel shows why I stopped short of it. Composio's Vercel toolkit uses Vercel's classic integration flow (`vercel.com/integrations/<slug>/new`). To get a client ID there you need a logo, 1920×1080 gallery images, EULA and privacy URLs and a signed partner agreement. A developer [reported in October 2026](https://community.vercel.com/t/unlisted-external-oauth-integration-returns-404-on-listing-and-install-url/50515) that this exact Composio setup 404s on the install URL, even for the integration's owner, and the thread has no fix. That is a blocker no docs page mentions, and it is what a Verified guide would have to record.
 - Free-tier limits cap research at about 50 runs a day per deployment (`RESEARCH_RUNS_PER_DAY`). Cached guides don't count.
 
 ## Who does what: code, model, person
@@ -149,7 +150,7 @@ The evals, and a live run on Deel (an app outside the answer keys), found nine p
 | Writing the guide | Model; a second model writes it again | The diff is shown; evals score both |
 | Evidence label on each line | Code: Documented only if the source page was read, on the vendor's domain | Tests |
 | Time and effort estimate | Code formula over the guide's steps and gates | Tests |
-| Answer keys (31 facts) | Taken from the vendors' docs with an agent's help, each with its source page | Not yet re-checked by a person |
+| Answer keys (31 facts) | Taken from the vendors' docs with an agent's help, each with its source page | A sample of 5 re-checked against the live pages on 8 Dec (all held); not yet checked by a person |
 | Registering an app on a vendor console | Not done yet | |
 
 ## Limitations
@@ -195,4 +196,10 @@ Code map: `lib/catalog` (sync and parse), `lib/verdict.ts`, `lib/probe.ts` and `
 
 ## Time spent
 
-TODO(Krish): hours, and how they split.
+About 9½ hours of active work from 5 to 8 December, against the 6–8 suggested. I measured it from session timestamps and didn't count gaps longer than 10 minutes.
+
+- **About 3 hours:** reading Composio's catalog and docs, the supply numbers, the verdict engine, the SSRF-guarded probe and the first research pipeline.
+- **About 5 hours:** the answer keys and model comparison, the draft-then-second-pass design, stored guides and the MCP server.
+- **About 1½ hours:** the 2026-07-28 MCP transport, the prompt fix that keeps guides off OAuth plumbing Composio already runs, phone layout, and checking the deployed site.
+
+If I had held to 8 hours, I'd have cut the 2026 MCP transport first. The brief didn't ask for it.

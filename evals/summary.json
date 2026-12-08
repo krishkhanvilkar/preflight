@@ -139,7 +139,7 @@
         },
         {
           "id": "unlisted-rate-limit",
-          "claim": "Commercially distributed apps outside the Marketplace get conversations.history and .replies at 1 request a minute, 15 messages each.",
+          "claim": "Commercially distributed apps outside the Marketplace created after 29 May 2025 (and new installs of older ones) get conversations.history and .replies at 1 request a minute, 15 objects per request.",
           "source": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"
         }
       ]
